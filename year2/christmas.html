@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Explorer Island</title>
+<style>
+:root{--sky:#101a3d;--panel:#fff;--ink:#17213f;--soft:#eaf4ff;--gold:#ffc531;--red:#d9472f;--green:#1f7a55;--blue:#1f2f6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);color:#fff;font:20px/1.4 "Trebuchet MS",Verdana,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;padding:12px 18px;font-weight:bold}
+button:focus-visible{outline:4px solid #7fe3ff}
+[hidden]{display:none!important}
+main{max-width:980px;margin:0 auto;padding:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{margin:4px 0;font-size:34px;color:var(--gold)}
+.stats{display:flex;gap:10px;font-weight:bold}.stats span{background:#ffffff1f;border-radius:30px;padding:6px 14px}
+</style>
+<header><h1>🎄 Christmas Island</h1><div class="stats"><span>⭐ <b id="stars">0</b></span><span>🛷 Sleigh flights <b id="launches">0</b></span></div></header>
+<p data-bonus="Mixed review: not linked to a school week" data-skills="Spelling, sentences, adding and taking away, counting, shapes, seasons and space"></p>
+
+<section id="home">
+<style>
+#map{position:relative;aspect-ratio:16/10;margin:10px 0;border-radius:28px;overflow:hidden;background:radial-gradient(circle at 20% 15%,#fff 0 2px,transparent 3px),radial-gradient(circle at 70% 8%,#fff 0 2px,transparent 3px),radial-gradient(circle at 92% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 6% 70%,#fff 0 2px,transparent 3px),linear-gradient(#1b2a66,#1677a8)}
+#map svg{position:absolute;inset:0;width:100%;height:100%}
+.place{position:absolute;transform:translate(-50%,-50%);background:#fff;color:var(--ink);box-shadow:0 6px 0 #0004;text-align:center;padding:8px 12px;font-size:17px;min-width:150px}
+.place i{display:block;font-style:normal;font-size:36px}.place:hover{background:var(--gold)}
+.place small{display:block;font-size:13px}
+#base{display:flex;gap:16px;align-items:center;background:#ffffff17;border-radius:24px;padding:14px;flex-wrap:wrap}
+#base{justify-content:center}
+#stage{width:260px;max-width:100%;border-radius:20px;overflow:hidden;background:#0c1330;position:relative}
+#bot{display:block;width:100%}
+#stage.disco{animation:disco .5s steps(1) 10}
+@keyframes disco{0%{background:#d9472f}33%{background:#1f7a55}66%{background:#7a3fc4}}
+#prop{position:absolute;font-size:34px;left:8px;top:8px}
+#tricks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+#botName{font:inherit;border-radius:12px;border:0;padding:8px 12px;width:200px}
+.part{opacity:.15}.part.on{opacity:1}
+#base p{margin:4px 0;flex:1;min-width:220px}
+.gold{background:var(--gold);color:var(--ink)}
+@media (max-width:900px){
+#map{aspect-ratio:auto;overflow:visible;background:none}#map>svg{display:none}
+#places{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.place{position:static;transform:none;min-width:0}
+h1{font-size:26px}
+}
+</style>
+<div id="map">
+<svg viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true">
+<path d="M22 24C40 6 66 16 84 11s46 0 57 18 14 34-1 48-34 8-55 15-48 3-62-10S4 42 22 24Z" fill="#f3d99a"/>
+<path d="M27 28C44 13 66 22 85 17s40 1 49 17 11 28-2 39-30 6-50 13-41 2-53-9S12 44 27 28Z" fill="#59b566"/>
+<path d="M62 62 80 30 98 62Z" fill="#8a5a44"/><path d="M74 41 80 30 86 41 82 39 79 43Z" fill="#ff7a45"/>
+<path d="M45 72Q65 55 78 72T120 66" stroke="#f3d99a" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+</svg>
+<div id="places"></div>
+</div>
+<div id="base">
+<div id="stage">
+<svg id="bot" viewBox="0 0 240 180" role="img" aria-label="Your rocket sleigh being built"><g id="all">
+<g class="part" data-p="space"><rect x="14" y="98" width="40" height="22" rx="10" fill="#8d96b8"/><path id="flame" d="M14 100L0 109l14 9z" fill="#ff7a45"/></g>
+<g class="part" data-p="maths"><path d="M62 90Q50 50 78 46L86 34l8 12q24 8 10 44Z" fill="#1f7a55"/><rect x="100" y="66" width="24" height="24" fill="#59c8ff"/><path d="M112 66v24M100 78h24" stroke="#ffc531" stroke-width="4"/></g>
+<g class="part" data-p="story"><path d="M46 84q20 18 60 6 20-6 28-20 4 40-18 58H60Q42 116 46 84Z" fill="#d9472f" stroke="#ffc531" stroke-width="4"/></g>
+<g class="part" data-p="words" fill="none" stroke="#ffc531" stroke-width="6" stroke-linecap="round"><path d="M42 148h90q18 0 16-16M68 128v20M108 128v20"/></g>
+<g class="part" data-p="shapes"><path d="M134 92 180 96" stroke="#f3d99a" stroke-width="3"/><ellipse cx="192" cy="104" rx="24" ry="15" fill="#a9714b"/><path d="M178 112v32M190 118v26M204 114v30" stroke="#a9714b" stroke-width="6"/><circle cx="214" cy="84" r="13" fill="#a9714b"/><path d="M212 72l-8-18m4 9-10-4M218 72l8-18m-4 9 10-4" stroke="#f3d99a" stroke-width="3" fill="none"/><circle cx="217" cy="81" r="2.5" fill="#000"/><circle cx="226" cy="88" r="5" fill="#ff2d2d"/></g>
+<g class="part" data-p="nature"><circle cx="62" cy="112" r="6" fill="#ffc531"/><circle cx="84" cy="116" r="6" fill="#59c8ff"/><circle cx="106" cy="112" r="6" fill="#7ee081"/><circle cx="122" cy="100" r="6" fill="#ff8ad8"/></g>
+</g></svg></div>
+<p id="rocketMsg" aria-live="polite"></p>
+<div id="tricks" hidden><button class="gold" id="fly">🛷 3, 2, 1... Fly!</button></div>
+<button id="diary">📔 Captain's log</button>
+</div>
+</section>
+
+<section id="quest" hidden>
+<style>
+#card{background:var(--panel);color:var(--ink);border-radius:28px;padding:22px;text-align:center}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.top button{background:var(--soft);color:var(--ink);font-size:16px}
+#q{font-size:32px;margin:22px 0;white-space:pre-line}
+#answers{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#answers button{background:var(--blue);color:#fff;font-size:28px;min-width:120px}
+#answers button.alt{background:var(--soft);color:var(--ink)}
+#answers button.go{background:var(--green)}
+#answers button:disabled{opacity:.35;cursor:default}
+#typed{width:100%;font-size:40px;font-weight:bold;min-height:60px}
+.pad{display:grid;grid-template-columns:repeat(3,90px);gap:8px;justify-content:center}
+#answers .pad button{min-width:0}
+#feedback{min-height:60px;font-weight:bold;margin-top:16px}
+#next{background:var(--gold);color:var(--ink);font-size:26px}
+</style>
+<div id="card">
+<div class="top"><button id="back">🏝️ Map</button><b id="progress"></b><button id="say">🔊 Read to me</button></div>
+<div id="q"></div>
+<div id="answers"></div>
+<div id="feedback" role="status"></div>
+<button id="next" hidden>Next ➜</button>
+</div>
+</section>
+</main>
+
+<script src="../fx.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+const PLACES = [
+  {id:"words", name:"Stocking Cove", icon:"🧦", x:19, y:36},
+  {id:"story", name:"Christmas Tree Woods", icon:"🎄", x:30, y:72},
+  {id:"maths", name:"Present Volcano", icon:"🎁", x:50, y:42},
+  {id:"shapes", name:"Bauble Temple", icon:"🔔", x:56, y:79},
+  {id:"nature", name:"Snowman Point", icon:"⛄", x:80, y:66},
+  {id:"space", name:"Star Station", icon:"⭐", x:80, y:27}
+];
+// choice: q, o (first is right), why
+const c = (q, right, wrong, why) => ({type:"choice", q, o:[right, ...wrong], why});
+const o = (sentence, why) => ({type:"order", q:"Tap the words to build the sentence", a:sentence, why});
+const PARTS = {words:"golden runners", story:"red sleigh", maths:"present sack", shapes:"reindeer", nature:"fairy lights", space:"rocket booster"};
+const spell = (r, ...w) => ({...c("Which word is spelt the right way?", r, w, "The word is " + r + "."), say:"Find the word " + r});
+const BANK = {
+  words: [
+    spell("Christmas","Chrismas","Christmus"), spell("present","presant","prezent"), spell("chimney","chimny","chimley"), spell("reindeer","raindeer","reindear"), spell("decorate","decerate","decorat"), spell("because","becuase","becos"), spell("beautiful","beautifull","butiful"),
+    c("The short way to write 'do not' is...", "don't", ["do'nt", "dont'"], "The apostrophe goes where the o was."),
+    c("merry + er makes...", "merrier", ["merryer", "merier"], "Change y to i, then add er."),
+    c("wrap + ed makes...", "wrapped", ["wraped", "wrappd"], "Double the p."),
+    c("joy + ful makes...", "joyful", ["joyfull", "joiful"], "ful has one l."),
+    c("The hat that belongs to Santa is...", "Santa's hat", ["Santas hat", "Santas' hat"], "Apostrophe then s shows who owns it.")
+  ],
+  story: [
+    o("The jolly snowman wore a stripy scarf.", "Capital letter first, full stop last."),
+    o("Did you hear bells on the roof?", "Questions end with a question mark."),
+    o("What a sparkly tree that is!", "An exclamation ends with !"),
+    o("We hung our stockings before we went to bed.", "'before' tells us when."),
+    o("Carefully, put the star on the top.", "'put' is a bossy verb."),
+    c("Which word is an adverb (how something is done)?", "quietly", ["sleigh", "frosty"], "It tells us how."),
+    c("Which sentence uses commas correctly?", "I got a book, a ball and a kite.", ["I got, a book a ball and a kite.", "I got a book a ball, and, a kite."], "Commas separate things in a list."),
+    c("Which sentence is in the past tense?", "Santa ate the mince pie.", ["Santa eats the mince pie.", "Santa is eating the mince pie."], "It has already happened."),
+    c("I was excited ___ it was Christmas.", "because", ["or", "but"], "'because' tells us why.")
+  ],
+  shapes: [
+    c("A round bauble is shaped like a...", "sphere", ["circle", "cylinder"], "A sphere is a 3D ball."),
+    c("A present box with all square faces is a...", "cube", ["square", "cone"], "Six square faces."),
+    c("A roll of wrapping paper is shaped like a...", "cylinder", ["cone", "cuboid"], "Two circle ends."),
+    c("How many faces does a cuboid present have?", "6", ["4", "8"], "Count top, bottom and four sides."),
+    c("How many edges does a cube have?", "12", ["8", "6"], "4 on top, 4 underneath and 4 going up."),
+    c("2 pentagon biscuits have how many sides altogether?", "10", ["8", "12"], "5 and 5."),
+    c("A square biscuit is cut from corner to corner. What 2 shapes do you get?", "triangles", ["squares", "circles"], "Each half has 3 sides."),
+    c("A snowman turns all the way round. That is a...", "full turn", ["half turn", "quarter turn"], "He faces the same way again."),
+    c("3 triangle flags have how many corners altogether?", "9", ["6", "12"], "3 + 3 + 3.")
+  ],
+  nature: [
+    c("Which season is Christmas in here in England?", "winter", ["autumn", "spring"], "Short days and cold nights."),
+    c("A tree that stays green all winter is...", "evergreen", ["deciduous", "a seed"], "Christmas trees are often evergreen."),
+    c("What happens to a snowman on a warm day?", "it melts", ["it freezes", "it grows"], "Ice turns to water."),
+    c("Water turns to ice when it gets very...", "cold", ["warm", "windy"], "It freezes."),
+    c("Which animal sleeps through much of the winter?", "hedgehog", ["robin", "reindeer"], "That is called hibernating."),
+    c("A robin is a...", "bird", ["mammal", "insect"], "It has feathers."),
+    c("Where do reindeer live?", "in cold northern lands", ["in hot jungles", "under the sea"], "Their thick coats keep them warm."),
+    c("A Christmas tree growing in a forest is...", "living", ["never alive", "dead"], "It is still growing.")
+  ],
+  space: [
+    c("The shortest day of the year here is in...", "December", ["June", "September"], "Around 21 December."),
+    c("Which is a star?", "the Sun", ["the Moon", "Mars"], "Our closest star."),
+    c("Astronauts first flew round the Moon at Christmas in...", "1968", ["2020", "1700"], "The mission was Apollo 8."),
+    c("What can you often see in the night sky?", "the Moon", ["a rainbow", "the bottom of the sea"], "Look up tonight!"),
+    c("Which planet do we live on?", "Earth", ["Venus", "Jupiter"], "Home!"),
+    c("Which planet has big bright rings?", "Saturn", ["Mars", "Mercury"], "Like a sparkly decoration."),
+    c("What would Santa need to breathe in space?", "a spacesuit with air", ["a woolly hat", "a big scarf"], "There is no air in space."),
+    c("The Earth goes round the...", "Sun", ["Moon", "North Pole"], "One trip takes a year.")
+  ]
+};
+function mathsQ() {
+  const kind = rnd(0, 5);
+  const num = (q, a, why) => ({type:"num", q, a, why});
+  if (kind === 0) { const a = rnd(20, 45), b = rnd(12, 30), e = rnd(5, 15); return num(`Santa has ${a} red and ${b} blue presents.\nHe delivers ${e}. How many are left?`, a + b - e, "Add first, then take away."); }
+  if (kind === 1) { const t = [2,5,10][rnd(0,2)], n = rnd(3, 9), m = rnd(2, 9); return num(`${n} stockings have ${t} sweets each.\nThere are ${m} more sweets on the table. How many sweets?`, n * t + m, `Count in ${t}s, then add ${m}.`); }
+  if (kind === 2) { const t = [2,5,10][rnd(0,2)], n = rnd(3, 10); return num(`${t * n} mince pies go on plates of ${t}.\nHow many plates?`, n, `Count in ${t}s up to ${t * n}.`); }
+  if (kind === 3) { const t = [50,100][rnd(0,1)], a = rnd(2, t / 5 - 2) * 5; return num(`The sleigh needs ${t} magic sparks. It has ${a}.\nHow many more?`, t - a, "Count on to " + t + "."); }
+  if (kind === 4) { const s = rnd(2, 8) * 3, seq = [s, s + 3, s + 6, s + 9], g = rnd(1, 3), a = seq[g]; seq[g] = "__"; return num(`Count the bells in 3s. Fill the gap:\n${seq.join(",  ")}`, a, "Add 3 each time."); }
+  const a = rnd(2, 9) * 2; return num(`Sam has ${a} chocolate coins.\nHe shares half with a reindeer. How many does Sam keep?`, a / 2, "Halve the number.");
+}
+
+const KEY = "xmas-island";
+let state = {stars:0, parts:[], launches:0, logDay:"", name:""};
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+let extra = [], store = null, run = null;
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  if (store) store.set({...state}).catch(() => {});
+}
+function drawHome() {
+  $("stars").textContent = state.stars; $("launches").textContent = state.launches;
+  $("places").replaceChildren(...PLACES.map(p => {
+    const b = document.createElement("button");
+    b.className = "place"; b.style.left = p.x + "%"; b.style.top = p.y + "%";
+    const icon = document.createElement("i"); icon.textContent = p.icon;
+    const tag = document.createElement("small");
+    const fresh = extra.some(e => e.place === p.id && Date.now() - Date.parse(e.added) < 7 * 864e5);
+    tag.textContent = state.parts.includes(p.id) ? "✅ " + PARTS[p.id] : fresh ? "✨ new quest!" : "win the " + PARTS[p.id];
+    b.append(icon, p.name, tag); b.onclick = () => start(p.id);
+    return b;
+  }));
+  const batch = newest();
+  if (batch.length) {
+    const b = document.createElement("button");
+    b.className = "place" + (state.schoolDone === batch[0].added ? "" : " gold"); b.style.left = "46%"; b.style.top = "15%";
+    const icon = document.createElement("i"); icon.textContent = "🏫";
+    const tag = document.createElement("small"); tag.textContent = state.schoolDone === batch[0].added ? "✅ done" : "✨ new from school!";
+    b.append(icon, "School Mission", tag); b.onclick = () => start("school");
+    $("places").append(b);
+  }
+  const done = state.parts.length === PLACES.length;
+  document.querySelectorAll("#bot .part").forEach(el => el.style.opacity = state.parts.includes(el.dataset.p) ? 1 : .13);
+  const left = PLACES.length - state.parts.length;
+  $("rocketMsg").textContent = !done ? `Finish quests to build your rocket sleigh. ${left} part${left === 1 ? "" : "s"} to go!` : "Your rocket sleigh is ready! Press Fly!";
+  $("tricks").hidden = !done;
+}
+// the latest set of questions from school
+function newest() {
+  const last = extra.map(e => String(e.added)).sort().pop();
+  return extra.filter(e => String(e.added) === last);
+}
+function show(id) { $("home").hidden = id !== "home"; $("quest").hidden = id !== "quest"; }
+function home() { run = null; try { speechSynthesis.cancel(); } catch (e) {} drawHome(); show("home"); }
+
+function start(place) {
+  const asQ = e => ({...c(String(e.q), String(e.right), e.wrong.map(String), String(e.why || "")), school:true});
+  if (place === "school") { run = {place, qs:shuffle(newest()).slice(0, 8).map(asQ), added:newest()[0].added, i:0}; show("quest"); return ask(); }
+  let qs;
+  if (place === "maths") qs = [mathsQ(), mathsQ(), mathsQ(), mathsQ(), mathsQ()];
+  else qs = shuffle(BANK[place]).slice(0, 5);
+  // newest school questions go in first
+  const school = shuffle(extra.filter(e => e.place === place)).slice(0, 3)
+    .map(e => ({...c(String(e.q), String(e.right), e.wrong.map(String), String(e.why || "")), school:true}));
+  qs = [...school, ...qs].slice(0, 5);
+  run = {place, qs, i:0};
+  show("quest"); ask();
+}
+function ask() {
+  const q = run.qs[run.i];
+  $("progress").textContent = `Question ${run.i + 1} of ${run.qs.length}` + (q.school ? " · from school ✨" : "");
+  $("q").textContent = q.q; $("feedback").textContent = ""; $("next").hidden = true; $("next").textContent = "Next ➜";
+  const box = $("answers"); box.replaceChildren();
+  const button = (text, fn, cls) => { const b = document.createElement("button"); b.textContent = text; if (cls) b.className = cls; b.onclick = fn; return b; };
+  if (q.type === "choice") {
+    shuffle(q.o).forEach(v => box.append(button(v, ev => {
+      if (v === q.o[0]) right(q); else { ev.target.disabled = true; $("feedback").textContent = "So close! Try another one. 💪"; }
+    })));
+  } else if (q.type === "num") {
+    let typed = "";
+    const out = document.createElement("div"); out.id = "typed"; out.textContent = "_";
+    const pad = document.createElement("div"); pad.className = "pad";
+    ["1","2","3","4","5","6","7","8","9","⌫","0","✔"].forEach(k => pad.append(button(k, () => {
+      if (k === "✔") { if (!typed) return; if (Number(typed) === q.a) right(q); else { $("feedback").textContent = "Not yet. " + q.why + " Try again!"; typed = ""; } }
+      else typed = k === "⌫" ? typed.slice(0, -1) : (typed + k).slice(0, 3);
+      out.textContent = typed || "_";
+    }, k === "✔" ? "go" : k === "⌫" ? "alt" : "")));
+    box.append(out, pad);
+  } else {
+    const words = q.a.split(" "); let built = [];
+    const out = document.createElement("div"); out.id = "typed"; out.textContent = "_";
+    const tiles = shuffle(words).map(w => button(w, ev => {
+      ev.target.disabled = true; built.push(w); out.textContent = built.join(" ");
+      if (built.length === words.length) {
+        if (built.join(" ") === q.a) right(q);
+        else $("feedback").textContent = "Nearly! Press Start again. Look for the capital letter.";
+      }
+    }));
+    const reset = button("Start again", () => { built = []; out.textContent = "_"; tiles.forEach(t => t.disabled = false); $("feedback").textContent = ""; }, "alt");
+    box.append(out, ...tiles, reset);
+  }
+}
+function right(q) {
+  FX.right(); state.stars++; save(); $("stars").textContent = state.stars;
+  $("answers").querySelectorAll("button").forEach(b => b.disabled = true);
+  $("feedback").textContent = "⭐ Brilliant! " + q.why;
+  $("next").hidden = false; $("next").focus();
+}
+$("next").onclick = () => {
+  if (!run) return home();
+  if (++run.i < run.qs.length) return ask();
+  if (run.place === "school") {
+    if (state.schoolDone !== run.added) { state.schoolDone = run.added; state.stars += 5; save(); }
+    $("stars").textContent = state.stars; run = null;
+    $("progress").textContent = ""; $("q").textContent = "🏫 School Mission complete!\n+5 bonus stars";
+    $("answers").replaceChildren(); $("feedback").textContent = ""; $("next").textContent = "Back to the island";
+    return;
+  }
+  const place = run.place, won = !state.parts.includes(place);
+  if (won) { state.parts.push(run.place); save(); }
+  run = null; FX.win();
+  $("progress").textContent = ""; $("q").textContent = won ? `🎉 Quest complete!\nYou won the ${PARTS[place]}!` : "🎉 Quest complete!\nGreat practice, explorer.";
+  $("answers").replaceChildren(); $("feedback").textContent = "";
+  $("next").textContent = "Back to the island";
+};
+$("back").onclick = home;
+let talking = null; // kept so the browser does not drop it mid-sentence
+function sayNote(msg) { const b = $("say"); b.textContent = msg; setTimeout(() => b.textContent = "🔊 Read to me", 4000); }
+$("say").onclick = () => {
+  const q = run && run.qs[run.i];
+  const synth = window.speechSynthesis;
+  if (!synth) return sayNote("🔇 No voice here");
+  try {
+    const u = talking = new SpeechSynthesisUtterance(q && q.say ? q.say : $("q").textContent.replace("×", "times").replace(" - ", " take away ").replace("__", "blank"));
+    u.lang = "en-GB"; u.rate = .85;
+    const voices = synth.getVoices(), v = voices.find(v => v.lang === "en-GB" && v.localService) || voices.find(v => v.lang.startsWith("en"));
+    if (v) u.voice = v;
+    let started = false;
+    u.onstart = () => started = true;
+    u.onerror = e => { if (e.error !== "interrupted" && e.error !== "canceled") sayNote("🔇 " + e.error); };
+    synth.cancel();
+    setTimeout(() => {
+      synth.speak(u); synth.resume();
+      setTimeout(() => { if (!started && talking === u) sayNote("🔇 No sound here"); }, 2500);
+    }, 100);
+  } catch (e) { sayNote("🔇 No voice here"); }
+};
+$("fly").onclick = () => {
+  $("tricks").hidden = true; $("rocketMsg").textContent = "🔔 Ho ho ho! Happy Christmas, Commander!";
+  const a = $("all").animate([{transform:"translate(0,0)"}, {transform:"translate(-15px,5px)", offset:.15}, {transform:"translate(260px,-120px)", offset:.55}, {transform:"translate(-270px,-60px)", offset:.56}, {transform:"translate(0,0)"}], {duration:3500, easing:"ease-in-out"});
+  a.onfinish = () => { state.launches++; state.parts = []; save(); setTimeout(drawHome, 900); };
+};
+$("diary").onclick = () => {
+  const today = new Date().toDateString();
+  run = null; show("quest");
+  $("progress").textContent = "Captain's log";
+  $("q").textContent = "Get your diary and a pencil.\nWrite about your Christmas holiday.\nDraw a picture too!";
+  $("feedback").textContent = "Remember: capital letter, full stop, one juicy adjective.";
+  $("next").hidden = true;
+  const b = document.createElement("button");
+  b.textContent = state.logDay === today ? "Done for today ✅" : "A grown-up checked it: +3 ⭐";
+  b.className = "go"; b.disabled = state.logDay === today;
+  b.onclick = () => { state.stars += 3; state.logDay = today; save(); home(); };
+  $("answers").replaceChildren(b);
+};
+
+// keyboard entry for number questions
+document.addEventListener("keydown", e => {
+  const pad = $("quest").hidden ? null : document.querySelector(".pad");
+  if (!pad || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key === "Enter" ? "✔" : e.key === "Backspace" ? "⌫" : e.key;
+  const b = [...pad.children].find(x => x.textContent === k);
+  if (!b || b.disabled) return;
+  e.preventDefault();
+  if (!(e.repeat && k === "✔")) b.click();
+});
+drawHome();
+</script>
+</body>
+</html>

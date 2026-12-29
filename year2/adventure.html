@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Adventures</title>
+<style>
+body{font-family:system-ui,sans-serif;background:var(--bg,#101a3c);color:#fff;margin:0 auto;max-width:720px;padding:16px 16px 80px;transition:background .3s}
+h1{color:#ffd75a;font-size:1.6rem;margin:.2em 0}a{color:#fff}
+select,button,input{font:inherit;border-radius:12px;border:0;padding:11px}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.picks select{width:100%}
+details{background:#fff;color:#16213f;border-radius:12px;padding:8px 12px;margin:10px 0}summary{cursor:pointer;font-weight:700}
+#map{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--land,#2b7a4b);border-radius:28px;padding:16px}
+.place{background:#fff;color:#16213f;font-weight:700;min-height:110px;cursor:pointer}.place span{display:block;font-size:2.4rem}.place.done{background:#c8f2cd}
+#build{font-size:3rem;text-align:center;background:#0006;border-radius:18px;padding:12px;margin:12px 0;min-height:1.3em}
+#build i{font-style:normal;display:inline-block;margin:0 4px}#build i.no{filter:grayscale(1) brightness(.5);opacity:.5}
+#play{background:#0007;border-radius:18px;padding:16px;text-align:center}
+.qt{font-size:1.35rem;font-weight:700;white-space:pre-line}
+.opt{display:block;width:100%;margin:8px 0;font-size:1.2rem;background:#fff;color:#16213f;cursor:pointer}.opt.yes{background:#7ee081}.opt.no{background:#ffb3a7}
+input{font-size:1.4rem;width:8em;text-align:center;margin:6px}.ans>button:not(.opt){margin:6px}.gold{background:#ffc531;color:#16213f;font-weight:700;cursor:pointer}
+</style></head><body>
+<p><a href="../index.html">⬅ All games</a> · <a href="album.html">📔 My creature album</a></p>
+<h1 id="title"></h1>
+<div class="picks">
+<label>Week<select id="week"></select></label>
+<label>Level<select id="level"></select></label>
+<label>Theme<select id="theme"></select></label>
+</div>
+<p><label><input type="checkbox" id="seasonal" style="width:auto"> Show seasonal themes</label></p>
+<details><summary id="about"></summary><ul id="skills"></ul></details>
+<div id="home"><div id="map"></div><div id="build"></div><p id="msg" aria-live="polite"></p></div>
+<div id="play" hidden><p id="count"></p><div id="box"></div><button id="next" class="gold" hidden>Next ➡</button> <button id="back">Back</button></div>
+<script src="weeks.js"></script><script src="../fx.js"></script><script src="quiz.js"></script><script src="themes.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let done = Store.get("adventures", {}), week, theme, run;
+for (const term of [...new Set(WEEKS.map(w=>w.term))]) {
+  const g = document.createElement("optgroup"); g.label = term;
+  for (const w of WEEKS.filter(w=>w.term===term)) g.appendChild(new Option(`${w.label}: ${w.theme}`, w.id));
+  $("week").appendChild(g);
+}
+LEVELS.forEach((n,i)=>$("level").add(new Option(n,i)));
+function home() {
+  week = WEEKS.find(w=>w.id===Store.get("week","t2w7")) || WEEKS[0]; $("week").value = week.id;
+  LV = Store.get("level",1); $("level").value = LV;
+  const seasonal = Store.get("seasonal",true); $("seasonal").checked = seasonal;
+  const list = THEMES.filter(t => seasonal || !t.seasonal);
+  theme = list.find(t=>t.id===Store.get("theme", seasonNow())) || list[0];
+  $("theme").innerHTML = ""; list.forEach(t=>$("theme").add(new Option(t.name,t.id))); $("theme").value = theme.id;
+  document.body.style.setProperty("--bg", theme.bg); document.body.style.setProperty("--land", theme.land);
+  $("title").textContent = theme.name;
+  $("about").textContent = `ℹ️ ${week.id[0]==="p" ? "Curriculum preview" : "Practising"}: ${week.term.replace(" (preview)","")}, ${week.label}`;
+  $("skills").innerHTML = week.skills.map(s=>`<li>${s}</li>`).join("");
+  $("play").hidden = true; $("home").hidden = false;
+  const got = done[week.id+theme.id] || [];
+  $("map").innerHTML = ""; $("build").innerHTML = "";
+  SECTIONS.forEach(([k,label],n) => {
+    const [name,icon] = theme.places[n], b = document.createElement("button");
+    b.className = "place" + (got.includes(k) ? " done" : "");
+    b.innerHTML = `<span>${icon}</span>${name}<br><small>${got.includes(k) ? "✅ done" : label}</small>`;
+    b.onclick = () => start(k); $("map").appendChild(b);
+    const p = document.createElement("i"); p.textContent = theme.parts[n]; if (!got.includes(k)) p.className = "no"; $("build").appendChild(p);
+  });
+  $("msg").textContent = got.length===4 ? theme.finale : theme.goal;
+}
+function start(k) { run = {k, list:questions(week,k), i:0}; $("home").hidden = true; $("play").hidden = false; show(); }
+function show() {
+  $("count").textContent = `Question ${run.i+1} of 5`; $("next").hidden = true;
+  ask($("box"), run.list[run.i], run.k, () => { $("next").hidden = false; });
+}
+$("next").onclick = () => {
+  if (++run.i < 5) return show();
+  const key = week.id+theme.id, d = new Set(done[key]), fresh = d.size < 4; d.add(run.k); done[key] = [...d]; Store.set("adventures", done);
+  home(); FX.win();
+  if (d.size===4 && fresh) {
+    const c = awardCreature();
+    $("msg").textContent = theme.finale + (c ? ` 🎉 ${c} joins your album!` : "");
+    [...$("build").children].forEach((e,i)=>e.animate([{transform:"translateY(0)"},{transform:"translateY(-40px) rotate(20deg)"},{transform:"translateY(0)"}],{duration:700,delay:i*150,iterations:3}));
+  }
+};
+$("back").onclick = home;
+for (const id of ["week","theme"]) $(id).onchange = e => { Store.set(id, e.target.value); home(); };
+$("level").onchange = e => { Store.set("level", +e.target.value); home(); };
+$("seasonal").onchange = e => { Store.set("seasonal", e.target.checked); home(); };
+home();
+</script></body></html>

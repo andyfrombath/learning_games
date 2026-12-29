@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Weekly Quest</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#101a3c;color:#fff;margin:0 auto;max-width:640px;padding:16px 16px 80px}
+h1{color:#ffc531;font-size:1.5rem;margin:.2em 0}a{color:#9fd4ff}
+select,button{font:inherit;border-radius:12px;border:0;padding:12px}
+select{width:100%}
+#note{position:relative;background:#242d52;border-radius:14px;padding:12px;margin:12px 0}
+#info{background:#ffc531;font-weight:700;margin-top:8px;cursor:pointer}
+#pop{display:none;background:#fff;color:#16213f;border-radius:12px;padding:8px 12px;margin-top:8px}
+#info:focus-visible~#pop,#pop.open{display:block}
+@media (hover:hover){#info:hover~#pop{display:block}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;color:#16213f;font-weight:700;font-size:1.05rem;min-height:92px;cursor:pointer}
+.tile.done{background:#c8f2cd}
+#play{background:#242d52;border-radius:16px;padding:16px;text-align:center}
+.qt{font-size:1.35rem;white-space:pre-line;font-weight:700}
+.opt{display:block;width:100%;margin:8px 0;font-size:1.2rem;background:#fff;color:#16213f;cursor:pointer}
+.opt.yes{background:#7ee081}.opt.no{background:#ffb3a7}
+input{font:inherit;font-size:1.4rem;width:8em;text-align:center;border-radius:12px;border:0;padding:10px;margin:6px}.ans>button:not(.opt){margin:6px}.gold{background:#ffc531;font-weight:700;cursor:pointer}
+#shelf{font-size:2.4rem;background:#242d52;border-radius:14px;padding:8px 12px;min-height:1.4em}
+</style></head><body>
+<p><a href="../index.html">⬅ All games</a> · <a href="album.html">📔 My creature album</a></p>
+<h1>🗺️ Weekly Quest</h1>
+<label for="week">Choose a week</label>
+<select id="week"></select>
+<label for="level">Level</label><select id="level"></select>
+<div id="note"><div id="about"></div>
+<button id="info" aria-controls="pop" aria-expanded="false">ℹ️ What we're practising</button>
+<div id="pop"></div></div>
+<div id="home"><div class="grid" id="tiles"></div><p id="msg" aria-live="polite"></p></div>
+<div id="play" hidden><p id="count"></p><div id="box"></div><button id="next" class="gold" hidden>Next ➡</button> <button id="back">Back</button></div>
+<h2>Weeks completed</h2><div id="shelf"></div>
+<script src="weeks.js"></script><script src="../fx.js"></script><script src="quiz.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let state = Object.assign({done:{}, stars:0}, Store.get("weekly-quest", {}));
+const save = () => Store.set("weekly-quest", state);
+let week, run;
+for (const term of [...new Set(WEEKS.map(w=>w.term))]) {
+  const g = document.createElement("optgroup"); g.label = term;
+  for (const w of WEEKS.filter(w=>w.term===term)) g.appendChild(new Option(`${w.label}: ${w.theme}`, w.id));
+  $("week").appendChild(g);
+}
+LEVELS.forEach((n,i)=>$("level").add(new Option(n,i)));
+function home() {
+  week = WEEKS.find(w=>w.id===Store.get("week","t2w7")) || WEEKS[0]; $("week").value = week.id;
+  LV = Store.get("level",1); $("level").value = LV;
+  $("play").hidden = true; $("home").hidden = false;
+  $("about").textContent = (week.id[0]==="p" ? "Preview based on the Year 2 curriculum · " : "Practising ") + `${week.term.replace(" (preview)","")}, ${week.label}: ${week.theme}`;
+  $("pop").innerHTML = "<ul>" + week.skills.map(s=>`<li>${s}</li>`).join("") + "</ul>";
+  const done = state.done[week.id] || [];
+  $("tiles").innerHTML = "";
+  for (const [k,name] of SECTIONS) {
+    const b = document.createElement("button"); b.className = "tile" + (done.includes(k) ? " done" : "");
+    b.textContent = (done.includes(k) ? "✅ " : "") + name; b.onclick = () => start(k); $("tiles").appendChild(b);
+  }
+  $("msg").textContent = done.length===4 ? `Week complete! ${week.icon} ⭐ ${state.stars}` : `Finish all 4 to win a new creature. ⭐ ${state.stars}`;
+  $("shelf").textContent = WEEKS.filter(w=>(state.done[w.id]||[]).length===4).map(w=>w.icon).join(" ") || "❔";
+}
+function start(k) { run = {k, list:questions(week,k), i:0}; $("home").hidden = true; $("play").hidden = false; show(); }
+function show() {
+  $("count").textContent = `Question ${run.i+1} of 5`; $("next").hidden = true;
+  ask($("box"), run.list[run.i], run.k, first => { if (first) state.stars++; save(); $("next").hidden = false; });
+}
+$("next").onclick = () => {
+  if (++run.i < 5) return show();
+  const d = new Set(state.done[week.id]); const fresh = d.size < 4; d.add(run.k); state.done[week.id] = [...d]; save();
+  home(); FX.win();
+  if (d.size===4 && fresh) $("msg").textContent = `🎉 Amazing! ${awardCreature() || week.prize} joins your album!`;
+};
+$("back").onclick = home;
+$("week").onchange = e => { Store.set("week", e.target.value); home(); };
+$("level").onchange = e => { Store.set("level", +e.target.value); home(); };
+$("info").onclick = () => $("info").setAttribute("aria-expanded", $("pop").classList.toggle("open"));
+home();
+</script></body></html>

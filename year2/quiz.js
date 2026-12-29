@@ -1,0 +1,68 @@
+// Question picking and answering, shared by the Weekly Quest and the adventures.
+const SECTIONS = [["maths","🔢 Number"],["spell","🔤 Spelling"],["english","📖 Reading and writing"],["explore","🌍 Explorer"]];
+const LEVELS = ["🌱 Explorer (easier)","⭐ Adventurer","🏆 Champion (harder)"];
+const Store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]];} return a; };
+function questions(week, k) {
+  const seen = Store.get("seen", []), out = [];
+  if (k === "maths") {
+    for (let i=0; out.length<5 && i<300; i++) { const q = GEN[week.maths[i % week.maths.length]](); if (!seen.includes(q[0]) && !out.some(o=>o[0]===q[0])) out.push(q); }
+    while (out.length<5) out.push(GEN[week.maths[0]]());
+  } else {
+    const id = q => q[0] + q[1], pool = shuffle(week[k]);
+    out.push(...[...pool.filter(q=>!seen.includes(id(q))), ...pool.filter(q=>seen.includes(id(q)))].slice(0,5));
+  }
+  Store.set("seen", [...seen, ...out.map(q => k==="maths" ? q[0] : q[0]+q[1])].slice(-60));
+  return out;
+}
+const SOUND_ALIKE = ["hour","whole","write","blue","great","knee","eat","tie","whole"];
+function ask(box, q, section, done) {
+  const [text, right, ...wrong] = q;
+  box.innerHTML = '<p class="qt"></p><div class="ans"></div><p class="fb" aria-live="polite"></p>';
+  const [qt, ans, fb] = box.children; let missed = false;
+  qt.textContent = text;
+  const win = () => { FX.right(); fb.textContent = "Brilliant! ⭐"; ans.querySelectorAll("button,input").forEach(e=>e.disabled=true); done(!missed); };
+  const lose = () => { missed = true; FX.wrong(); fb.textContent = "Good try. Have another go!"; };
+  const choices = () => {
+    ans.innerHTML = ""; qt.textContent = text;
+    for (const o of shuffle(LV===0 ? [right, shuffle(wrong)[0]] : [right, ...wrong])) {
+      const b = document.createElement("button"); b.className = "opt"; b.textContent = o;
+      b.onclick = () => { if (o === right) { b.classList.add("yes"); win(); } else { b.classList.add("no"); b.disabled = true; lose(); } };
+      ans.appendChild(b);
+    }
+  };
+  const listen = section === "spell" && text === "Which word is spelt correctly?" && !SOUND_ALIKE.includes(right) && "speechSynthesis" in window;
+  if (LV === 2 && (listen || (section === "maths" && /^\d+$/.test(right)))) {
+    const inp = document.createElement("input"), go = document.createElement("button");
+    inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("autocorrect","off"); inp.setAttribute("autocapitalize","off"); inp.setAttribute("aria-label","Your answer");
+    if (section === "maths") inp.inputMode = "numeric";
+    go.textContent = "Check"; go.className = "gold";
+    go.onclick = () => { const v = inp.value.trim().toLowerCase(); if (!v) return; if (v === right.toLowerCase()) win(); else lose(); };
+    inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go.click(); } };
+    ans.append(inp, go);
+    if (listen) {
+      qt.textContent = "Listen, then type the word.";
+      const hear = document.createElement("button"), show = document.createElement("button");
+      hear.textContent = "🔈 Hear the word"; hear.onclick = () => { const u = new SpeechSynthesisUtterance(right); u.lang = "en-GB"; u.rate = .8; speechSynthesis.cancel(); setTimeout(()=>speechSynthesis.speak(u),100); };
+      show.textContent = "No sound? Show choices"; show.onclick = choices;
+      ans.append(hear, show); hear.click();
+    }
+  } else choices();
+}
+// Creature album: one new creature per finished quest or adventure. Every 5th is rare, every 10th legendary.
+const CREATURES = {
+  common: ["🐝 Buzzy bee","🐞 Lucky ladybird","🐸 Jumpy frog","🐿️ Nutty squirrel","🦔 Sleepy hedgehog","🐙 Wiggly octopus","🦀 Snappy crab","🐢 Steady turtle","🦆 Puddle duck","🐇 Bouncy bunny","🦊 Clever fox","🐧 Waddle penguin","🦒 Tall giraffe","🐘 Gentle elephant","🦘 Hoppy kangaroo","🐬 Splashy dolphin","🦜 Chatty parrot","🐌 Speedy snail","🐊 Smiley croc","🦥 Snoozy sloth","🐳 Big whale","🐴 Galloping pony","🦩 Pink flamingo","🐼 Munchy panda","🐨 Cuddly koala","🦓 Stripy zebra","🐫 Desert camel","🦇 Night bat"],
+  rare: ["🦚 Jewel peacock","🦈 Silver shark","🦅 Sky eagle","🐅 Golden tiger","🦉 Moon owl","🦭 Frost seal"],
+  legend: ["🐉 Fire dragon","🦄 Star unicorn","🦖 Mighty T-rex"]
+};
+const TIER = n => n % 10 === 0 ? "legend" : n % 5 === 0 ? "rare" : "common";
+function awardCreature() {
+  const have = Store.get("album", []);
+  const pick = t => shuffle(CREATURES[t].filter(c=>!have.includes(c)))[0];
+  const c = pick(TIER(have.length+1)) || pick("common") || pick("rare") || pick("legend");
+  if (c) Store.set("album", [...have, c]);
+  return c;
+}

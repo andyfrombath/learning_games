@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animal Rescue Centre</title>
+<style>
+:root{--bg:#f3f7ee;--card:#fff;--ink:#1d2b22;--leaf:#2f6b4a;--leaf2:#dcebdd;--sun:#f4b544;--berry:#a63d63}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:16px}
+header{background:var(--leaf);color:#fff;border-radius:22px;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+h1{font-size:28px;margin:0}h2{margin:22px 0 8px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}.stats span{background:#ffffff2b;border-radius:30px;padding:4px 12px;font-weight:600}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;background:var(--leaf);color:#fff}
+button.soft{background:var(--leaf2);color:var(--ink)}button.sun{background:var(--sun);color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid var(--berry)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 3px 10px #0000001a}
+.face{font-size:54px;line-height:1.2}
+.hearts{color:var(--berry);font-size:22px;letter-spacing:2px}
+.things{min-height:30px;font-size:24px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#q{font-size:23px;margin:14px 0;white-space:pre-line}
+#answers{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+#answers button.opt{background:var(--leaf2);color:var(--ink);text-align:left}
+input{font:inherit;font-size:24px;padding:10px 14px;border:2px solid var(--leaf);border-radius:12px;width:100%;max-width:320px}
+#feedback{margin-top:12px;font-weight:600;min-height:28px;white-space:pre-line}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1>🐾 Animal Rescue Centre</h1><div class="stats"><span>🪙 <b id="coins">0</b></span><span>🏡 Released <b id="released">0</b></span><span id="rank"></span></div></header>
+<p data-bonus="Year 5 maths and English" data-skills="Number, fractions and problem solving; spelling, punctuation and grammar"></p>
+<section id="home"></section>
+<section id="play" class="card" hidden style="margin-top:16px">
+<div class="row" style="justify-content:space-between"><button class="soft" id="back">← Centre</button><b id="progress"></b><button class="soft" id="say" hidden>🔊 Hear it</button></div>
+<div id="q"></div><div id="answers"></div><div id="feedback" role="status"></div>
+<div class="row" style="margin-top:8px"><button class="soft" id="hint">💡 Hint</button><button class="sun" id="next" hidden>Next →</button></div>
+</section>
+</main>
+<script src="../fx.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const money=p=>"£"+(p/100).toFixed(2);
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+
+const ANIMALS=[
+ {id:"hedgehog",icon:"🦔",kind:"hedgehog",fav:"logs",story:"was found wobbling across a road in broad daylight.",fact:"Never give a hedgehog milk. It upsets their tummy."},
+ {id:"otter",icon:"🦦",kind:"otter cub",fav:"pool",story:"was spotted alone on a riverbank, calling for help.",fact:"Otters have very thick fur to keep them warm in water."},
+ {id:"owl",icon:"🦉",kind:"barn owl",fav:"perch",story:"has hurt a wing and cannot fly.",fact:"Barn owls can hunt by sound in the dark."},
+ {id:"fox",icon:"🦊",kind:"fox cub",fav:"den",story:"got tangled in garden netting.",fact:"A female fox is called a vixen."},
+ {id:"rabbit",icon:"🐇",kind:"rabbit",fav:"tunnel",story:"was left in a box outside the centre.",fact:"A rabbit's teeth never stop growing."},
+ {id:"swan",icon:"🦢",kind:"swan",fav:"pool",story:"is caught up in old fishing line.",fact:"A young swan is called a cygnet."},
+ {id:"tortoise",icon:"🐢",kind:"tortoise",fav:"lamp",story:"needs a new home after its owner moved away.",fact:"Tortoises need warmth to digest their food."},
+ {id:"goat",icon:"🐐",kind:"goat",fav:"frame",story:"escaped and was found eating someone's washing.",fact:"Goats have rectangular pupils."},
+ {id:"deer",icon:"🦌",kind:"young deer",fav:"garden",story:"was rescued from a muddy ditch.",fact:"A male deer grows new antlers every year."}
+];
+const ITEMS={logs:["🪵","Log pile",30],pool:["💧","Splash pool",50],perch:["🌳","Tree perch",40],den:["🛖","Cosy den",40],tunnel:["🕳️","Tunnel run",35],lamp:["💡","Warm lamp",35],frame:["🪜","Climbing frame",45],garden:["🥕","Treat garden",30]};
+
+// ---------- maths: each returns {q, a, hint, why, kind} ----------
+const num=(q,a,hint,why,unit)=>({type:"num",q,a,hint,why,unit});
+const frac=(q,n,d,hint)=>{const g=gcd(n,d),sn=n/g,sd=d/g,w=Math.floor(sn/sd),r=sn%sd;const shown=r===0?""+w:w?`${w} ${r}/${sd}`:`${r}/${sd}`;return {type:"frac",q,a:n/d,hint,why:`The answer is ${shown}.`}};
+const MATHS=[
+ N=>{const g=pick([6,8,12]),[x,y]=pick([[2,3],[3,4],[3,5],[4,5]]);return num(`You have ${g*x} apple slices and ${g*y} carrot sticks for ${N}'s friends. You make identical snack bags and use everything up.\nWhat is the greatest number of bags you can make?`,g,["List the factors of both numbers.","Look for the biggest number that is in both lists."],`${g} is the highest common factor.`)},
+ N=>{const n=pick([24,30,36,40,42,48,54,60]);const f=[...Array(n)].map((_,i)=>i+1).filter(i=>n%i===0);return num(`${n} treats can be set out in equal rows in different ways.\nHow many factors does ${n} have?`,f.length,["Factors come in pairs: 1 × "+n+", 2 × …","Work upwards from 1 and write both numbers of each pair."],`The factors are ${f.join(", ")}.`)},
+ N=>{const lo=pick([10,20,30,40]),hi=lo+pick([10,20]);const p=[];for(let i=lo;i<=hi;i++){let ok=i>1;for(let j=2;j*j<=i;j++)if(i%j===0)ok=false;if(ok)p.push(i)}return num(`Pens are numbered from ${lo} to ${hi}. ${N} will only sleep in a pen with a prime number.\nHow many pens could ${N} choose?`,p.length,["A prime has exactly two factors: 1 and itself.","Cross out multiples of 2, 3, 5 and 7."],`The primes are ${p.join(", ")}.`)},
+ N=>{const g=rnd(115,385),d=rnd(12,28);return num(`${N} eats ${g} g of food each day.\nHow many grams is that in ${d} days?`,g*d,[`Use long multiplication: ${g} × ${d}.`,`Split it: ${g} × ${d-d%10} and ${g} × ${d%10}, then add.`],`${g} × ${d} = ${g*d} g.`)},
+ N=>{const k=pick([6,7,8,9]),b=rnd(115,460),r=rnd(1,k-1),t=b*k+r;return num(`The centre has ${t} food pellets. Each box holds ${k} pellets.\nHow many boxes are needed to hold them all?`,b+1,[`Use short division: ${t} ÷ ${k}.`,"Think about the remainder. Do those pellets need a box too?"],`${t} ÷ ${k} = ${b} remainder ${r}, so ${b+1} boxes.`)},
+ N=>{const [a,b,c,d]=pick([[1,4,3,8],[2,3,1,6],[1,2,3,10],[3,4,5,8],[2,5,7,10],[1,3,4,9]]);const L=a*(d/b)+c;return frac(`${N} drinks ${a}/${b} of a litre in the morning and ${c}/${d} of a litre in the afternoon.\nHow many litres is that altogether? (Type a fraction, like 5/8 or 1 1/4.)`,L,d,["Give both fractions the same denominator.",`Change ${a}/${b} into something over ${d}.`])},
+ N=>{const [a,b]=pick([[2,3],[3,4],[2,5],[3,8],[5,6]]),n=rnd(4,11);return frac(`Each of ${n} animals eats ${a}/${b} of a tin of food.\nHow many tins is that? (Type a whole number or a mixed number, like 2 1/2.)`,a*n,b,["Multiply the top number by the number of animals.","Then work out how many whole tins fit inside."])},
+ N=>{const s=rnd(115,480),g=rnd(12,95),l=rnd(5,40);return num(`${N} weighed ${(s/100).toFixed(2)} kg on arrival, gained ${(g/100).toFixed(2)} kg, then lost ${(l/100).toFixed(2)} kg while moving pens.\nWhat is the weight now, in kg?`,(s+g-l)/100,["Do it in two steps: add, then subtract.","Line up the decimal points."],`The weight is ${((s+g-l)/100).toFixed(2)} kg.`,"kg")},
+ N=>{const kg=rnd(12,48)/10,feed=pick([50,75,125]),n=rnd(3,6);const g=Math.round(kg*1000)-feed*n;return num(`A ${kg} kg bag of food is opened. You take out ${n} scoops of ${feed} g.\nHow many grams are left?`,g,["1 kg = 1,000 g.",`First find the weight of ${n} scoops.`],`${Math.round(kg*1000)} − ${feed*n} = ${g} g.`,"g")},
+ N=>{const cost=rnd(3,12)*400,[pc,f]=pick([[25,4],[50,2],[20,5],[10,10]]);return num(`${N}'s medicine costs ${money(cost)}. A vet gives a ${pc}% discount.\nHow much do you pay, in pounds?`,(cost-cost/f)/100,[`${pc}% is the same as 1/${f}.`,"Find the discount, then take it away."],`You pay ${money(cost-cost/f)}.`,"£")},
+ N=>{const t=pick([40,60,80,120,200]),pc=pick([15,30,35,45,60]);return num(`The centre needs £${t} for a new roof on ${N}'s pen. You have raised ${pc}% of it.\nHow many pounds do you still need?`,t-t*pc/100,["Find 10% first, then 5%.",`You still need ${100-pc}%.`],`${100-pc}% of £${t} is £${t-t*pc/100}.`,"£")},
+ N=>{const L=rnd(8,15),W=rnd(6,10),a=rnd(2,L-3),b=rnd(2,W-3);return num(`${N}'s pen is a ${L} m by ${W} m rectangle with a ${a} m by ${b} m rectangle cut out of one corner, making an L shape.\nHow many metres of fence go all the way round?`,2*(L+W),["Sketch it and label every side.","Compare the two short sides of the cut with the sides they replace."],`It is the same as the full rectangle: ${2*(L+W)} m.`,"m")},
+ N=>{const L=rnd(9,18),W=rnd(6,12),a=rnd(2,5),b=rnd(2,4);return num(`${N}'s enclosure is ${L} m by ${W} m. It has a pond in it, ${a} m by ${b} m.\nWhat area of grass is left, in square metres?`,L*W-a*b,["Area of a rectangle = length × width.","Take the pond's area away from the whole area."],`${L*W} − ${a*b} = ${L*W-a*b} m².`,"m²")},
+ N=>{const h=rnd(6,9),m=pick([15,30,40,50]),gap=pick([35,45,55,75]),n=rnd(3,4);const t=h*60+m+gap*(n-1),ans=`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;return {type:"time",q:`${N} is fed every ${gap} minutes. The first feed is at ${h}:${m}.\nWhat time is feed number ${n}? (Type it like 10:05, using the 24-hour clock.)`,a:ans,hint:[`There are only ${n-1} gaps between ${n} feeds.`,"Add one gap at a time. There are 60 minutes in an hour."],why:`It is at ${ans}.`}},
+ N=>{const a=rnd(35,80),b=rnd(25,70);return num(`A ramp into ${N}'s pen meets the straight ground. Three angles sit together on the straight line: ${a}°, ${b}° and a missing one.\nWhat is the missing angle?`,180-a-b,["Angles on a straight line add up to 180°.","Add the two you know first."],`180 − ${a} − ${b} = ${180-a-b}°.`,"°")}
+];
+
+// ---------- English: [question, right, wrong..., hint, why] ----------
+const C=(q,right,wrong,hint,why)=>({type:"choice",q,o:[right,...wrong],hint:[hint],why});
+const S=(word,sentence,meaning)=>({type:"spell",q:`Type the missing word.\n\n${sentence}\n(${meaning})`,a:word,say:`${word}. ${sentence.replace("_____",word)}`,hint:[`It starts "${word.slice(0,3)}" and has ${word.length} letters.`],why:`It is spelt ${word}.`});
+const ENGLISH=[
+ C("Choose the word to start the relative clause.\nThe vet, ___ works on Fridays, checked the owl's wing.","who",["which","where","whose"],"The vet is a person.","'who' refers to a person."),
+ C("Choose the word to start the relative clause.\nThe girl ___ rabbit escaped is very relieved.","whose",["who","which","whom"],"The rabbit belongs to her.","'whose' shows belonging."),
+ C("Which sentence has a relative clause?",'The otter, which was hungry, ate three fish.',["The hungry otter ate three fish.","The otter ate three fish quickly.","The otter was hungry, so it ate."],"Look for who, which, where, when, whose or that.","'which was hungry' tells us more about the otter."),
+ C("Which modal verb shows you are MOST certain?","The fox will recover.",["The fox might recover.","The fox could recover.","The fox may recover."],"Which one sounds like a promise?","'will' shows certainty."),
+ C("Which word shows the LEAST certainty?","possibly",["certainly","definitely","surely"],"Which one means maybe?","'possibly' means it might happen."),
+ C("Where do the brackets go?","The swan (a large female) hissed loudly.",["The swan a (large female) hissed loudly.","(The swan) a large female hissed loudly.","The swan a large female (hissed loudly)."],"Brackets hold extra information you could remove.","Without the brackets, the sentence still makes sense."),
+ C("Which sentence uses dashes correctly?","The goat – a real escape artist – opened the gate.",["The goat a – real escape artist – opened the gate.","The goat – a real escape artist opened – the gate.","The – goat a real escape artist – opened the gate."],"Put a dash on each side of the extra information.","The dashes mark off extra information."),
+ C("Which sentence means Grandma is being asked to eat?","Let's eat, Grandma!",["Let's eat Grandma!","Let's, eat Grandma!","Lets eat Grandma,!"],"A comma can show who you are talking to.","The comma shows we are talking to Grandma."),
+ C("Which sentence uses a colon correctly?","The owl needs three things: rest, food and quiet.",["The owl needs: three things rest, food and quiet.","The owl: needs three things rest, food and quiet.","The owl needs three things rest: food and quiet."],"A colon comes just before the list.","A colon introduces a list."),
+ C("Which sentence uses a semicolon correctly?","The deer was tired; it slept all afternoon.",["The deer was; tired it slept all afternoon.","The deer was tired it; slept all afternoon.","The deer; was tired it slept all afternoon."],"Each side must be a sentence on its own.","A semicolon joins two closely linked sentences."),
+ C("Which means a shark that eats people?","a man-eating shark",["a man eating shark","a man, eating shark","a man eating-shark"],"A hyphen glues words into one describing word.","'man-eating' describes the shark."),
+ C("Which sentence is in the passive voice?","The hedgehog was rescued by Alex.",["Alex rescued the hedgehog.","The hedgehog curled into a ball.","Alex was very kind."],"In the passive, the thing has something done to it.","The hedgehog did not do the rescuing."),
+ C("Choose the correct word.\nThe cold weather will ___ the tortoise.","affect",["effect","afect","effekt"],"This one is a verb, a doing word.","'affect' is usually the verb, 'effect' the noun."),
+ C("Choose the correct word.\nYou need to ___ holding the rabbit gently.","practise",["practice","practize","practiss"],"In British English the verb has an s.","Practise (verb), practice (noun)."),
+ C("Choose the correct word.\nThe fox stayed completely ___.","stationary",["stationery","stationry","stationairy"],"One means paper and pens. You want the other.","Stationary means not moving."),
+ C("Choose the correct word.\nThe swan swam ___ the boathouse.","past",["passed","pased","parsed"],"'passed' is the past tense of 'pass'.","Here 'past' shows where it swam."),
+ C("Which prefix makes 'understand' mean understand wrongly?","mis",["dis","un","re"],"Think of 'mistake'.","misunderstand"),
+ C("Which word means 'to make something solid'?","solidify",["solidate","solidise","solidment"],"Try the suffix -ify.","solid + ify"),
+ C("Which word has a silent letter?","island",["animal","paddock","river"],"Say each one slowly.","The s in island is silent."),
+ C("Which is the best expanded noun phrase?","the tiny brown owl with a bandaged wing",["the owl","the owl was flying","very quickly and quietly"],"It adds detail before and after the noun.","It packs lots of detail around 'owl'."),
+ C("Choose the perfect form.\nBy the time the vet arrived, the deer ___ asleep.","had fallen",["has fall","falling","have fallen"],"It happened before something else in the past.","'had fallen' shows it happened first."),
+ S("necessary","Is it _____ to keep the owl indoors?","needed"),
+ S("environment","A river is the otter's natural _____.","surroundings"),
+ S("temperature","The vet took the fox's _____.","how hot or cold"),
+ S("immediately","The swan needs help _____.","right away"),
+ S("accommodate","The new barn can _____ six goats.","have room for"),
+ S("neighbour","Our _____ found the hedgehog.","someone who lives next door"),
+ S("muscle","The deer pulled a _____ in its leg.","it helps you move"),
+ S("community","The whole _____ raised money.","people in an area"),
+ S("vehicle","The rescue _____ arrived quickly.","car or van")
+];
+
+const KEY="animal-rescue";
+let S0={coins:0,released:0,animals:[],used:{m:[],e:[]}}, state={...S0};
+try{Object.assign(state,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+let run=null;
+// use every question once before any repeats
+function draw(key,len){let left=[...Array(len).keys()].filter(i=>!state.used[key].includes(i));if(!left.length){state.used[key]=[];left=[...Array(len).keys()]}const i=pick(left);state.used[key].push(i);return i}
+const maths=name=>{const q=MATHS[draw("m",MATHS.length)](name);q.q=q.q.replace(/(^|\n|\. )your new/g,"$1Your new");return q};
+const english=()=>ENGLISH[draw("e",ENGLISH.length)];
+
+const info=id=>ANIMALS.find(a=>a.id===id);
+function home(){
+  run=null;$("play").hidden=true;$("home").hidden=false;
+  $("coins").textContent=state.coins;$("released").textContent=state.released;
+  $("rank").textContent=state.released>=15?"🏆 Head Vet":state.released>=8?"🥇 Senior Keeper":state.released>=3?"🌿 Keeper":"🌱 New Volunteer";
+  const h=$("home");h.replaceChildren();
+  h.append(el("h2",{textContent:"In our care"}));
+  const grid=el("div",{className:"grid"});
+  state.animals.forEach((p,i)=>{
+    const a=info(p.id),card=el("div",{className:"card"});
+    card.append(el("div",{className:"face",textContent:a.icon}),el("b",{textContent:`${p.name} the ${a.kind}`}),
+      el("div",{className:"hearts",textContent:"♥".repeat(p.hearts)+"♡".repeat(5-p.hearts),title:"Health"}),
+      el("div",{className:"things",textContent:p.items.map(k=>ITEMS[k][0]).join(" ")}),
+      el("small",{textContent:`Loves: ${ITEMS[a.fav][1].toLowerCase()}. ${a.fact}`}));
+    const row=el("div",{className:"row",style:"margin-top:10px"});
+    if(p.hearts>=5)row.append(el("button",{className:"sun",textContent:a.id==="tortoise"||a.id==="rabbit"||a.id==="goat"?"🏡 Find a new home":"🌄 Release to the wild",onclick:()=>release(i)}));
+    else{row.append(el("button",{textContent:"🩺 Care round",onclick:()=>care(i)}));
+      Object.entries(ITEMS).filter(([k])=>!p.items.includes(k)).sort(([k])=>k===a.fav?-1:0).slice(0,3).forEach(([k,[ic,label,cost]])=>
+        row.append(el("button",{className:"soft",textContent:`${ic} ${label} 🪙${cost}`,disabled:state.coins<cost,onclick:()=>{state.coins-=cost;p.items.push(k);p.hearts=Math.min(5,p.hearts+(k===a.fav?2:1));save();home()}})));}
+    card.append(row);grid.append(card);
+  });
+  if(!state.animals.length)h.append(el("p",{textContent:"No animals yet. Someone needs your help below."}));
+  h.append(grid,el("h2",{textContent:"Rescue calls"}));
+  if(state.animals.length>=3){h.append(el("p",{textContent:"The centre is full. Get an animal healthy and release it to make room."}));return}
+  const waiting=ANIMALS.filter(a=>!state.animals.some(p=>p.id===a.id));
+  const start=state.released%waiting.length,calls=el("div",{className:"grid"});
+  [0,1,2].map(n=>waiting[(start+n)%waiting.length]).forEach(a=>calls.append(el("div",{className:"card"},el("div",{className:"face",textContent:a.icon}),el("p",{textContent:`${/^[aeiou]/.test(a.kind)?"An":"A"} ${a.kind} ${a.story}`}),el("button",{textContent:"Rescue",onclick:()=>rescue(a.id)}))));
+  h.append(calls);
+}
+function release(i){const p=state.animals.splice(i,1)[0],a=info(p.id);state.released++;state.coins+=50;save();FX.win();
+  panel("🎉 "+p.name+" is ready!",`${a.icon}\n${p.name} the ${a.kind} is fit and happy, thanks to you.\n+50 coins`)}
+function panel(title,text){run=null;$("home").hidden=true;$("play").hidden=false;$("progress").textContent=title;$("q").textContent=text;$("answers").replaceChildren();$("feedback").textContent="";$("hint").hidden=$("say").hidden=$("next").hidden=true;$("coins").textContent=state.coins;$("released").textContent=state.released}
+function rescue(id){const n="your new "+info(id).kind;
+  begin([maths(n),english(),maths(n),english(),maths(n)],"Rescue",()=>{
+    panel("Rescued! 🎉",`${info(id).icon}\nWhat will you call your new ${info(id).kind}?`);
+    const box=el("input",{maxLength:16,placeholder:"Name","ariaLabel":"Animal's name"});
+    $("answers").append(box,el("button",{textContent:"Welcome them in",onclick:()=>{state.animals.push({id,name:box.value.trim()||"Biscuit",hearts:1,items:[]});save();home()}}));box.focus()})}
+function care(i){const p=state.animals[i];
+  begin(shuffle([maths(p.name),maths(p.name),english()]),"Care round",()=>{p.hearts=Math.min(5,p.hearts+1);save();panel("Care round done 💚",`${info(p.id).icon}\n${p.name} is feeling better. +1 heart`)})}
+function begin(qs,label,done){run={qs,i:0,label,done};$("home").hidden=true;$("play").hidden=false;ask()}
+function ask(){
+  const q=run.qs[run.i];run.hints=0;run.tries=0;
+  $("progress").textContent=`${run.label}: ${run.i+1} of ${run.qs.length}`;$("q").textContent=q.q;$("feedback").textContent="";
+  $("next").hidden=true;$("hint").hidden=false;$("hint").disabled=false;$("say").hidden=q.type!=="spell";
+  const box=$("answers");box.replaceChildren();
+  if(q.type==="choice")shuffle(q.o).forEach(v=>box.append(el("button",{className:"opt",textContent:v,onclick:e=>check(v===q.o[0],e.target)})));
+  else{const inp=el("input",{autocomplete:"off",spellcheck:false,ariaLabel:"Your answer",placeholder:q.unit?"Answer in "+q.unit:"Your answer"});inp.setAttribute("autocorrect","off");inp.setAttribute("autocapitalize","off");
+    const go=el("button",{textContent:"Check",style:"align-self:flex-start",onclick:()=>{if(!inp.value.trim())return;check(correct(q,inp.value))}});
+    inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go.click()}};box.append(inp,go);inp.focus()}
+}
+function correct(q,raw){
+  const v=raw.trim().toLowerCase();
+  if(q.type==="spell")return v===q.a;
+  if(q.type==="time")return v.replace(".",":").replace(/^0/,"")===q.a;
+  if(q.type==="frac"){const m=v.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/);const x=m?(+(m[1]||0))+m[2]/m[3]:/^\d+$/.test(v)?+v:NaN;return Math.abs(x-q.a)<1e-9}
+  const x=v.replace(/[£,\s°]|m²|kg|g$|m$/g,"");return x!==""&&Math.abs(Number(x)-q.a)<1e-9;
+}
+function check(ok,button){
+  const q=run.qs[run.i];
+  if(ok){FX.right();const won=run.tries||run.hints?5:10;state.coins+=won;save();$("coins").textContent=state.coins;finish(`✅ Brilliant! +${won} coins\n${q.why}`);return}
+  FX.wrong();run.tries++;if(button)button.disabled=true;
+  if(run.tries>=3)finish(`Good effort. ${q.why}`);
+  else $("feedback").textContent="Not quite. Have another go, or try a hint.";
+}
+function finish(msg){$("feedback").textContent=msg;$("answers").querySelectorAll("button,input").forEach(b=>b.disabled=true);$("hint").hidden=true;$("next").hidden=false;$("next").focus()}
+$("hint").onclick=()=>{const q=run.qs[run.i];$("feedback").textContent="💡 "+q.hint.slice(0,++run.hints).join("\n💡 ");if(run.hints>=q.hint.length)$("hint").disabled=true};
+$("next").onclick=()=>{if(!run)return home();if(++run.i<run.qs.length)return ask();run.done()};
+$("back").onclick=home;
+let talking=null;
+$("say").onclick=()=>{try{const u=talking=new SpeechSynthesisUtterance(run.qs[run.i].say);u.lang="en-GB";u.rate=.85;speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),100)}catch(e){}};
+home();
+</script>
+</body>
+</html>

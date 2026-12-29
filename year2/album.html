@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Creature Album</title>
+<style>body{font-family:system-ui,sans-serif;background:#101a3c;color:#fff;margin:0 auto;max-width:720px;padding:16px}a{color:#9fd4ff}h1,h2{color:#ffc531}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}.c{background:#fff;color:#16213f;border-radius:14px;padding:8px;text-align:center;font-size:.8rem;min-height:84px}.c b{display:block;font-size:2.4rem}
+.rare .c.have{background:#cfe8ff;box-shadow:0 0 12px #59c8ff}.legend .c.have{background:#ffe38a;box-shadow:0 0 16px #ffc531}.c:not(.have){background:#2a3560;color:#8b96c4}</style></head><body>
+<p><a href="adventure.html">⬅ Adventures</a> · <a href="weekly.html">Weekly Quest</a></p>
+<h1>📔 Creature Album</h1><p id="next"></p><div id="a"></div>
+<script src="weeks.js"></script><script src="quiz.js"></script>
+<script>
+const have = Store.get("album", []), n = have.length;
+const to = t => { let k = 1; while (TIER(n+k) !== t) k++; return k; };
+document.getElementById("next").textContent = `${n} found. Next rare creature in ${to("rare")}, next legendary in ${to("legend")}.`;
+for (const [t,title] of [["common","Creatures"],["rare","Rare"],["legend","Legendary"]]) {
+  const s = document.createElement("section"); s.className = t; s.innerHTML = `<h2>${title}</h2><div class="g"></div>`;
+  for (const c of CREATURES[t]) {
+    const d = document.createElement("div"), got = have.includes(c), i = c.indexOf(" "); d.className = "c" + (got ? " have" : "");
+    d.innerHTML = got ? `<b>${c.slice(0,i)}</b>${c.slice(i+1)}` : "<b>❔</b>Not found yet"; s.lastChild.appendChild(d);
+  }
+  document.getElementById("a").appendChild(s);
+}
+</script></body></html>
