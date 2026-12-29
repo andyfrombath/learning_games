@@ -29,7 +29,7 @@ input{font:inherit;font-size:1.4rem;width:8em;text-align:center;border-radius:12
 <div id="note"><div id="about"></div>
 <button id="info" aria-controls="pop" aria-expanded="false">ℹ️ What we're practising</button>
 <div id="pop"></div></div>
-<div id="home"><div class="grid" id="tiles"></div><p id="msg" aria-live="polite"></p></div>
+<div id="home"><div class="grid" id="tiles"></div><div id="mystery" style="margin:12px 0"></div><p id="msg" aria-live="polite"></p></div>
 <div id="play" hidden><p id="count"></p><div id="box"></div><button id="next" class="gold" hidden>Next ➡</button> <button id="back">Back</button></div>
 <h2>Weeks completed</h2><div id="shelf"></div>
 <script src="weeks.js"></script><script src="../fx.js"></script><script src="quiz.js"></script>
@@ -57,6 +57,7 @@ function home() {
     b.textContent = (done.includes(k) ? "✅ " : "") + name; b.onclick = () => start(k); $("tiles").appendChild(b);
   }
   $("msg").textContent = done.length===4 ? `Week complete! ${week.icon} ⭐ ${state.stars}` : `Finish all 4 to win a new creature. ⭐ ${state.stars}`;
+  drawMystery($("mystery"), done.length===4 ? Store.get("won", {})["weekly-"+week.id] : mysteryCreature(), done);
   $("shelf").textContent = WEEKS.filter(w=>(state.done[w.id]||[]).length===4).map(w=>w.icon).join(" ") || "❔";
 }
 function start(k) { run = {k, list:questions(week,k), i:0}; $("home").hidden = true; $("play").hidden = false; show(); }
@@ -68,7 +69,12 @@ $("next").onclick = () => {
   if (++run.i < 5) return show();
   const d = new Set(state.done[week.id]); const fresh = d.size < 4; d.add(run.k); state.done[week.id] = [...d]; save();
   home(); FX.win();
-  if (d.size===4 && fresh) $("msg").textContent = `🎉 Amazing! ${awardCreature() || week.prize} joins your album!`;
+  if (d.size===4 && fresh) {
+    const c = awardCreature();
+    Store.set("won", {...Store.get("won", {}), ["weekly-"+week.id]: c});
+    drawMystery($("mystery"), c, [...d]);
+    $("msg").textContent = `🎉 Amazing! ${c || week.prize} joins your album!`;
+  }
 };
 $("back").onclick = home;
 $("week").onchange = e => { Store.set("week", e.target.value); home(); };

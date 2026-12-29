@@ -23,7 +23,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;fl
 h1{margin:4px 0;font-size:34px;color:var(--gold)}
 .stats{display:flex;gap:10px;font-weight:bold}.stats span{background:#ffffff1f;border-radius:30px;padding:6px 14px}
 </style>
-<header><h1><img src="../images/robot-penguin.webp" alt="" width="50" height="55" style="vertical-align:middle"> Robot Penguin Island</h1><div class="stats"><span>⭐ <b id="stars">0</b></span><span>🤖 Robots built <b id="launches">0</b></span></div></header>
+<header><h1>🐧 Robot Penguin Island</h1><div class="stats"><span>⭐ <b id="stars">0</b></span><span>🤖 Robots built <b id="launches">0</b></span></div></header>
 <p data-bonus="Mixed review: not linked to a school week" data-skills="Spelling, sentences, number work, shapes, living things and space"></p>
 
 <section id="home">
@@ -42,7 +42,7 @@ h1{margin:4px 0;font-size:34px;color:var(--gold)}
 #prop{position:absolute;font-size:34px;left:8px;top:8px}
 #tricks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
 #botName{font:inherit;border-radius:12px;border:0;padding:8px 12px;width:200px}
-.part{opacity:.15}.part.on{opacity:1}
+.tile{fill:#1e88d8;stroke:#0e2440;stroke-width:2}.tile:nth-child(odd){fill:#1673bd}
 #base p{margin:4px 0;flex:1;min-width:220px}
 .gold{background:var(--gold);color:var(--ink)}
 @media (max-width:640px){
@@ -70,7 +70,7 @@ h1{font-size:26px}
 <g class="part" data-p="maths"><g transform="scale(.1668)"><image href="../images/robot-penguin.webp" width="1199" height="1312" clip-path="url(#cut-maths)"/></g></g>
 <g class="part" data-p="shapes"><g transform="scale(.1668)"><image href="../images/robot-penguin.webp" width="1199" height="1312" clip-path="url(#cut-shapes)"/></g></g>
 <g class="part" data-p="nature"><g transform="scale(.1668)"><image href="../images/robot-penguin.webp" width="1199" height="1312" clip-path="url(#cut-nature)"/></g></g>
-</g></svg></div>
+</g><g id="tiles"><rect class="tile" data-p="nature" x="0" y="0.00" width="40" height="36.67" rx="4"/><rect class="tile" data-p="nature" x="40" y="0.00" width="40" height="36.67" rx="4"/><rect class="tile" data-p="nature" x="80" y="0.00" width="40" height="36.67" rx="4"/><rect class="tile" data-p="nature" x="120" y="0.00" width="40" height="36.67" rx="4"/><rect class="tile" data-p="nature" x="160" y="0.00" width="40" height="36.67" rx="4"/><rect class="tile" data-p="shapes" x="0" y="36.67" width="40" height="36.67" rx="4"/><rect class="tile" data-p="nature" x="40" y="36.67" width="40" height="36.67" rx="4"/><rect class="tile" data-p="nature" x="80" y="36.67" width="40" height="36.67" rx="4"/><rect class="tile" data-p="nature" x="120" y="36.67" width="40" height="36.67" rx="4"/><rect class="tile" data-p="nature" x="160" y="36.67" width="40" height="36.67" rx="4"/><rect class="tile" data-p="shapes" x="0" y="73.33" width="40" height="36.67" rx="4"/><rect class="tile" data-p="nature" x="40" y="73.33" width="40" height="36.67" rx="4"/><rect class="tile" data-p="nature" x="80" y="73.33" width="40" height="36.67" rx="4"/><rect class="tile" data-p="nature" x="120" y="73.33" width="40" height="36.67" rx="4"/><rect class="tile" data-p="nature" x="160" y="73.33" width="40" height="36.67" rx="4"/><rect class="tile" data-p="shapes" x="0" y="110.00" width="40" height="36.67" rx="4"/><rect class="tile" data-p="maths" x="40" y="110.00" width="40" height="36.67" rx="4"/><rect class="tile" data-p="maths" x="80" y="110.00" width="40" height="36.67" rx="4"/><rect class="tile" data-p="maths" x="120" y="110.00" width="40" height="36.67" rx="4"/><rect class="tile" data-p="shapes" x="160" y="110.00" width="40" height="36.67" rx="4"/><rect class="tile" data-p="space" x="0" y="146.67" width="40" height="36.67" rx="4"/><rect class="tile" data-p="story" x="40" y="146.67" width="40" height="36.67" rx="4"/><rect class="tile" data-p="story" x="80" y="146.67" width="40" height="36.67" rx="4"/><rect class="tile" data-p="maths" x="120" y="146.67" width="40" height="36.67" rx="4"/><rect class="tile" data-p="space" x="160" y="146.67" width="40" height="36.67" rx="4"/><rect class="tile" data-p="space" x="0" y="183.33" width="40" height="36.67" rx="4"/><rect class="tile" data-p="words" x="40" y="183.33" width="40" height="36.67" rx="4"/><rect class="tile" data-p="words" x="80" y="183.33" width="40" height="36.67" rx="4"/><rect class="tile" data-p="words" x="120" y="183.33" width="40" height="36.67" rx="4"/><rect class="tile" data-p="space" x="160" y="183.33" width="40" height="36.67" rx="4"/></g></svg></div>
 <p id="rocketMsg" aria-live="polite"></p>
 <div id="tricks" hidden>
 <input id="botName" maxlength="14" placeholder="Name your penguin" aria-label="Name your penguin">
@@ -220,10 +220,23 @@ function drawHome() {
     $("places").append(b);
   }
   const done = state.parts.length === PLACES.length;
-  document.querySelectorAll("#bot .part").forEach(el => el.style.opacity = state.parts.includes(el.dataset.p) ? 1 : .13);
+  uncover();
   const left = PLACES.length - state.parts.length;
   $("rocketMsg").textContent = !done ? `Finish quests to build your robot penguin. ${left} part${left === 1 ? "" : "s"} to go!` : `BEEP BOOP! ${state.name || "Your robot penguin"} is alive! Try a trick.`;
   $("tricks").hidden = !done; $("botName").value = state.name || "";
+}
+// Catchphrase-style reveal: blocks come off the part you have just won
+let seenParts = null;
+function uncover() {
+  const fresh = seenParts ? state.parts.filter(p => !seenParts.includes(p)) : [];
+  let n = 0;
+  document.querySelectorAll("#tiles .tile").forEach(t => {
+    const open = state.parts.includes(t.dataset.p);
+    t.style.opacity = open ? 0 : 1;
+    if (open && fresh.includes(t.dataset.p)) t.animate([{opacity:1, fill:"#1e88d8"}, {opacity:1, fill:"#ffc531", offset:.5}, {opacity:0, fill:"#ffc531"}], {duration:900, delay:500 + n++ * 250, fill:"backwards"});
+  });
+  seenParts = [...state.parts];
+  if (fresh.length) setTimeout(() => $("stage").scrollIntoView({behavior:"smooth", block:"center"}), 200);
 }
 // the latest set of questions from school
 function newest() {
@@ -253,7 +266,7 @@ function ask() {
   const box = $("answers"); box.replaceChildren();
   const button = (text, fn, cls) => { const b = document.createElement("button"); b.textContent = text; if (cls) b.className = cls; b.onclick = fn; return b; };
   if (q.type === "choice") {
-    shuffle(q.o).forEach(v => box.append(button(v, ev => {
+    FX.place(q.o).forEach(v => box.append(button(v, ev => {
       if (v === q.o[0]) right(q); else { ev.target.disabled = true; $("feedback").textContent = "So close! Try another one. 💪"; }
     })));
   } else if (q.type === "num") {

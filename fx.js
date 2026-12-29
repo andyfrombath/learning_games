@@ -35,7 +35,19 @@ const FX = (() => {
       d.append(s, p.dataset.skills); p.replaceWith(d);
     }
   });
+  // Deals the right answer to each position in turn (in a random order), so it can't bunch at the top.
+  const mix = a => { for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  function place(options) {
+    const [right, ...wrong] = options, n = options.length, key = "answer-spot-" + n;
+    let bag = [];
+    try { bag = JSON.parse(localStorage.getItem(key)) || []; } catch {}
+    if (!bag.length) bag = mix([...Array(n).keys()]);
+    const at = bag.pop();
+    try { localStorage.setItem(key, JSON.stringify(bag)); } catch {}
+    const out = mix(wrong); out.splice(at, 0, right); return out;
+  }
   return {
+    place,
     right() { play([660, 990], .09, .18); },
     wrong() { play([300, 240], .12, .2, "sine"); },
     win() { play([523, 659, 784, 1047, 784, 1047], .11, .3); burst(40); }

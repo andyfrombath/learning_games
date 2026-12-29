@@ -201,7 +201,7 @@ function ask(){
   $("progress").textContent=`${run.label}: ${run.i+1} of ${run.qs.length}`;$("q").textContent=q.q;$("feedback").textContent="";
   $("next").hidden=true;$("hint").hidden=false;$("hint").disabled=false;$("say").hidden=q.type!=="spell";
   const box=$("answers");box.replaceChildren();
-  if(q.type==="choice")shuffle(lv([q.o[0],...shuffle(q.o.slice(1)).slice(0,2)],q.o,q.o)).forEach(v=>box.append(el("button",{className:"opt",textContent:v,onclick:e=>check(v===q.o[0],e.target)})));
+  if(q.type==="choice")FX.place(lv([q.o[0],...shuffle(q.o.slice(1)).slice(0,2)],q.o,q.o)).forEach(v=>box.append(el("button",{className:"opt",textContent:v,onclick:e=>check(v===q.o[0],e.target)})));
   else{const inp=el("input",{autocomplete:"off",spellcheck:false,ariaLabel:"Your answer",placeholder:q.unit?"Answer in "+q.unit:"Your answer"});inp.setAttribute("autocorrect","off");inp.setAttribute("autocapitalize","off");
     const go=el("button",{textContent:"Check",style:"align-self:flex-start",onclick:()=>{if(!inp.value.trim())return;check(correct(q,inp.value))}});
     inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go.click()}};box.append(inp,go);inp.focus()}

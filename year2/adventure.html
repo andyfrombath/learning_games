@@ -25,7 +25,7 @@ input{font-size:1.4rem;width:8em;text-align:center;margin:6px}.ans>button:not(.o
 </div>
 <p><label><input type="checkbox" id="seasonal" style="width:auto"> Show seasonal themes</label></p>
 <details><summary id="about"></summary><ul id="skills"></ul></details>
-<div id="home"><div id="map"></div><div id="build"></div><p id="msg" aria-live="polite"></p></div>
+<div id="home"><div id="map"></div><div id="mystery" style="margin:12px 0"></div><div id="build"></div><p id="msg" aria-live="polite"></p></div>
 <div id="play" hidden><p id="count"></p><div id="box"></div><button id="next" class="gold" hidden>Next ➡</button> <button id="back">Back</button></div>
 <script src="weeks.js"></script><script src="../fx.js"></script><script src="quiz.js"></script><script src="themes.js"></script>
 <script>
@@ -58,7 +58,8 @@ function home() {
     b.onclick = () => start(k); $("map").appendChild(b);
     const p = document.createElement("i"); p.textContent = theme.parts[n]; if (!got.includes(k)) p.className = "no"; $("build").appendChild(p);
   });
-  $("msg").textContent = got.length===4 ? theme.finale : theme.goal;
+  drawMystery($("mystery"), got.length===4 ? Store.get("won", {})[week.id+theme.id] : mysteryCreature(), got);
+  $("msg").textContent = got.length===4 ? theme.finale : theme.goal + " Each place uncovers part of a mystery creature.";
 }
 function start(k) { run = {k, list:questions(week,k), i:0}; $("home").hidden = true; $("play").hidden = false; show(); }
 function show() {
@@ -71,6 +72,8 @@ $("next").onclick = () => {
   home(); FX.win();
   if (d.size===4 && fresh) {
     const c = awardCreature();
+    Store.set("won", {...Store.get("won", {}), [key]: c});
+    drawMystery($("mystery"), c, [...d]);
     $("msg").textContent = theme.finale + (c ? ` 🎉 ${c} joins your album!` : "");
     [...$("build").children].forEach((e,i)=>e.animate([{transform:"translateY(0)"},{transform:"translateY(-40px) rotate(20deg)"},{transform:"translateY(0)"}],{duration:700,delay:i*150,iterations:3}));
   }

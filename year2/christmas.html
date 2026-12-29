@@ -249,7 +249,7 @@ function ask() {
   const box = $("answers"); box.replaceChildren();
   const button = (text, fn, cls) => { const b = document.createElement("button"); b.textContent = text; if (cls) b.className = cls; b.onclick = fn; return b; };
   if (q.type === "choice") {
-    shuffle(q.o).forEach(v => box.append(button(v, ev => {
+    FX.place(q.o).forEach(v => box.append(button(v, ev => {
       if (v === q.o[0]) right(q); else { ev.target.disabled = true; $("feedback").textContent = "So close! Try another one. 💪"; }
     })));
   } else if (q.type === "num") {

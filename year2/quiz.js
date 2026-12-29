@@ -28,7 +28,7 @@ function ask(box, q, section, done) {
   const lose = () => { missed = true; FX.wrong(); fb.textContent = "Good try. Have another go!"; };
   const choices = () => {
     ans.innerHTML = ""; qt.textContent = text;
-    for (const o of shuffle(LV===0 ? [right, shuffle(wrong)[0]] : [right, ...wrong])) {
+    for (const o of FX.place(LV===0 ? [right, shuffle(wrong)[0]] : [right, ...wrong])) {
       const b = document.createElement("button"); b.className = "opt"; b.textContent = o;
       b.onclick = () => { if (o === right) { b.classList.add("yes"); win(); } else { b.classList.add("no"); b.disabled = true; lose(); } };
       ans.appendChild(b);
@@ -59,10 +59,29 @@ const CREATURES = {
   legend: ["🐉 Fire dragon","🦄 Star unicorn","🦖 Mighty T-rex"]
 };
 const TIER = n => n % 10 === 0 ? "legend" : n % 5 === 0 ? "rare" : "common";
-function awardCreature() {
-  const have = Store.get("album", []);
+function mysteryCreature() {
+  const have = Store.get("album", []), held = Store.get("mystery", null);
+  if (held && !have.includes(held)) return held;
   const pick = t => shuffle(CREATURES[t].filter(c=>!have.includes(c)))[0];
   const c = pick(TIER(have.length+1)) || pick("common") || pick("rare") || pick("legend");
-  if (c) Store.set("album", [...have, c]);
+  if (c) Store.set("mystery", c);
   return c;
+}
+function awardCreature() {
+  const c = mysteryCreature();
+  if (c) Store.set("album", [...Store.get("album", []), c]);
+  return c;
+}
+// Catchphrase-style picture: one block for each section, removed as you finish it.
+function drawMystery(box, creature, done) {
+  const icon = (creature || "❓").split(" ")[0];
+  box.innerHTML = `<div style="position:relative;width:170px;height:170px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden">
+    <div style="font-size:120px;line-height:170px;text-align:center">${icon}</div></div>`;
+  SECTIONS.forEach(([k], n) => {
+    if (done.includes(k)) return;
+    const t = document.createElement("div");
+    t.className = "block"; t.textContent = "?";
+    t.style.cssText = `position:absolute;width:50%;height:50%;left:${n%2*50}%;top:${Math.floor(n/2)*50}%;box-sizing:border-box;border:3px solid #0e2440;background:linear-gradient(135deg,#2aa3ef,#1565c0);color:#fff;font:bold 36px/76px system-ui;text-align:center`;
+    box.firstChild.appendChild(t);
+  });
 }
