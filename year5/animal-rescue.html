@@ -33,7 +33,7 @@ input{font:inherit;font-size:24px;padding:10px 14px;border:2px solid var(--leaf)
 <body>
 <main>
 <header><h1>🐾 Animal Rescue Centre</h1><div class="stats"><span>🪙 <b id="coins">0</b></span><span>🏡 Released <b id="released">0</b></span><span id="rank"></span></div></header>
-<p data-bonus="Year 5 maths and English" data-skills="Number, fractions and problem solving; spelling, punctuation and grammar"></p>
+<p data-bonus="Year 5 maths, English and topics" data-skills="Number, fractions and problem solving; spelling, punctuation and grammar; Vikings, Earth and space, forces, mountains"></p>
 <section id="home"></section>
 <section id="play" class="card" hidden style="margin-top:16px">
 <div class="row" style="justify-content:space-between"><button class="soft" id="back">← Centre</button><b id="progress"></b><button class="soft" id="say" hidden>🔊 Hear it</button></div>
@@ -63,25 +63,27 @@ const ANIMALS=[
 ];
 const ITEMS={logs:["🪵","Log pile",30],pool:["💧","Splash pool",50],perch:["🌳","Tree perch",40],den:["🛖","Cosy den",40],tunnel:["🕳️","Tunnel run",35],lamp:["💡","Warm lamp",35],frame:["🪜","Climbing frame",45],garden:["🥕","Treat garden",30]};
 
+// difficulty: 0 Explorer, 1 Adventurer, 2 Champion
+const lv=(a,b,c)=>[a,b,c][state.level??1];
 // ---------- maths: each returns {q, a, hint, why, kind} ----------
 const num=(q,a,hint,why,unit)=>({type:"num",q,a,hint,why,unit});
 const frac=(q,n,d,hint)=>{const g=gcd(n,d),sn=n/g,sd=d/g,w=Math.floor(sn/sd),r=sn%sd;const shown=r===0?""+w:w?`${w} ${r}/${sd}`:`${r}/${sd}`;return {type:"frac",q,a:n/d,hint,why:`The answer is ${shown}.`}};
 const MATHS=[
- N=>{const g=pick([6,8,12]),[x,y]=pick([[2,3],[3,4],[3,5],[4,5]]);return num(`You have ${g*x} apple slices and ${g*y} carrot sticks for ${N}'s friends. You make identical snack bags and use everything up.\nWhat is the greatest number of bags you can make?`,g,["List the factors of both numbers.","Look for the biggest number that is in both lists."],`${g} is the highest common factor.`)},
- N=>{const n=pick([24,30,36,40,42,48,54,60]);const f=[...Array(n)].map((_,i)=>i+1).filter(i=>n%i===0);return num(`${n} treats can be set out in equal rows in different ways.\nHow many factors does ${n} have?`,f.length,["Factors come in pairs: 1 × "+n+", 2 × …","Work upwards from 1 and write both numbers of each pair."],`The factors are ${f.join(", ")}.`)},
- N=>{const lo=pick([10,20,30,40]),hi=lo+pick([10,20]);const p=[];for(let i=lo;i<=hi;i++){let ok=i>1;for(let j=2;j*j<=i;j++)if(i%j===0)ok=false;if(ok)p.push(i)}return num(`Pens are numbered from ${lo} to ${hi}. ${N} will only sleep in a pen with a prime number.\nHow many pens could ${N} choose?`,p.length,["A prime has exactly two factors: 1 and itself.","Cross out multiples of 2, 3, 5 and 7."],`The primes are ${p.join(", ")}.`)},
- N=>{const g=rnd(115,385),d=rnd(12,28);return num(`${N} eats ${g} g of food each day.\nHow many grams is that in ${d} days?`,g*d,[`Use long multiplication: ${g} × ${d}.`,`Split it: ${g} × ${d-d%10} and ${g} × ${d%10}, then add.`],`${g} × ${d} = ${g*d} g.`)},
- N=>{const k=pick([6,7,8,9]),b=rnd(115,460),r=rnd(1,k-1),t=b*k+r;return num(`The centre has ${t} food pellets. Each box holds ${k} pellets.\nHow many boxes are needed to hold them all?`,b+1,[`Use short division: ${t} ÷ ${k}.`,"Think about the remainder. Do those pellets need a box too?"],`${t} ÷ ${k} = ${b} remainder ${r}, so ${b+1} boxes.`)},
- N=>{const [a,b,c,d]=pick([[1,4,3,8],[2,3,1,6],[1,2,3,10],[3,4,5,8],[2,5,7,10],[1,3,4,9]]);const L=a*(d/b)+c;return frac(`${N} drinks ${a}/${b} of a litre in the morning and ${c}/${d} of a litre in the afternoon.\nHow many litres is that altogether? (Type a fraction, like 5/8 or 1 1/4.)`,L,d,["Give both fractions the same denominator.",`Change ${a}/${b} into something over ${d}.`])},
- N=>{const [a,b]=pick([[2,3],[3,4],[2,5],[3,8],[5,6]]),n=rnd(4,11);return frac(`Each of ${n} animals eats ${a}/${b} of a tin of food.\nHow many tins is that? (Type a whole number or a mixed number, like 2 1/2.)`,a*n,b,["Multiply the top number by the number of animals.","Then work out how many whole tins fit inside."])},
- N=>{const s=rnd(115,480),g=rnd(12,95),l=rnd(5,40);return num(`${N} weighed ${(s/100).toFixed(2)} kg on arrival, gained ${(g/100).toFixed(2)} kg, then lost ${(l/100).toFixed(2)} kg while moving pens.\nWhat is the weight now, in kg?`,(s+g-l)/100,["Do it in two steps: add, then subtract.","Line up the decimal points."],`The weight is ${((s+g-l)/100).toFixed(2)} kg.`,"kg")},
- N=>{const kg=rnd(12,48)/10,feed=pick([50,75,125]),n=rnd(3,6);const g=Math.round(kg*1000)-feed*n;return num(`A ${kg} kg bag of food is opened. You take out ${n} scoops of ${feed} g.\nHow many grams are left?`,g,["1 kg = 1,000 g.",`First find the weight of ${n} scoops.`],`${Math.round(kg*1000)} − ${feed*n} = ${g} g.`,"g")},
- N=>{const cost=rnd(3,12)*400,[pc,f]=pick([[25,4],[50,2],[20,5],[10,10]]);return num(`${N}'s medicine costs ${money(cost)}. A vet gives a ${pc}% discount.\nHow much do you pay, in pounds?`,(cost-cost/f)/100,[`${pc}% is the same as 1/${f}.`,"Find the discount, then take it away."],`You pay ${money(cost-cost/f)}.`,"£")},
- N=>{const t=pick([40,60,80,120,200]),pc=pick([15,30,35,45,60]);return num(`The centre needs £${t} for a new roof on ${N}'s pen. You have raised ${pc}% of it.\nHow many pounds do you still need?`,t-t*pc/100,["Find 10% first, then 5%.",`You still need ${100-pc}%.`],`${100-pc}% of £${t} is £${t-t*pc/100}.`,"£")},
- N=>{const L=rnd(8,15),W=rnd(6,10),a=rnd(2,L-3),b=rnd(2,W-3);return num(`${N}'s pen is a ${L} m by ${W} m rectangle with a ${a} m by ${b} m rectangle cut out of one corner, making an L shape.\nHow many metres of fence go all the way round?`,2*(L+W),["Sketch it and label every side.","Compare the two short sides of the cut with the sides they replace."],`It is the same as the full rectangle: ${2*(L+W)} m.`,"m")},
- N=>{const L=rnd(9,18),W=rnd(6,12),a=rnd(2,5),b=rnd(2,4);return num(`${N}'s enclosure is ${L} m by ${W} m. It has a pond in it, ${a} m by ${b} m.\nWhat area of grass is left, in square metres?`,L*W-a*b,["Area of a rectangle = length × width.","Take the pond's area away from the whole area."],`${L*W} − ${a*b} = ${L*W-a*b} m².`,"m²")},
- N=>{const h=rnd(6,9),m=pick([15,30,40,50]),gap=pick([35,45,55,75]),n=rnd(3,4);const t=h*60+m+gap*(n-1),ans=`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;return {type:"time",q:`${N} is fed every ${gap} minutes. The first feed is at ${h}:${m}.\nWhat time is feed number ${n}? (Type it like 10:05, using the 24-hour clock.)`,a:ans,hint:[`There are only ${n-1} gaps between ${n} feeds.`,"Add one gap at a time. There are 60 minutes in an hour."],why:`It is at ${ans}.`}},
- N=>{const a=rnd(35,80),b=rnd(25,70);return num(`A ramp into ${N}'s pen meets the straight ground. Three angles sit together on the straight line: ${a}°, ${b}° and a missing one.\nWhat is the missing angle?`,180-a-b,["Angles on a straight line add up to 180°.","Add the two you know first."],`180 − ${a} − ${b} = ${180-a-b}°.`,"°")}
+ N=>{const g=pick(lv([3,4,5],[6,8,12],[14,15,18,24])),[x,y]=pick([[2,3],[3,4],[3,5],[4,5]]);return num(`You have ${g*x} apple slices and ${g*y} carrot sticks for ${N}'s friends. You make identical snack bags and use everything up.\nWhat is the greatest number of bags you can make?`,g,["List the factors of both numbers.","Look for the biggest number that is in both lists."],`${g} is the highest common factor.`)},
+ N=>{const n=pick(lv([12,16,18,20],[24,30,36,40,42,48,54,60],[72,84,90,96]));const f=[...Array(n)].map((_,i)=>i+1).filter(i=>n%i===0);return num(`${n} treats can be set out in equal rows in different ways.\nHow many factors does ${n} have?`,f.length,["Factors come in pairs: 1 × "+n+", 2 × …","Work upwards from 1 and write both numbers of each pair."],`The factors are ${f.join(", ")}.`)},
+ N=>{const lo=pick(lv([1,10],[10,20,30,40],[50,60,70,80])),hi=lo+pick(lv([10],[10,20],[20,30]));const p=[];for(let i=lo;i<=hi;i++){let ok=i>1;for(let j=2;j*j<=i;j++)if(i%j===0)ok=false;if(ok)p.push(i)}return num(`Pens are numbered from ${lo} to ${hi}. ${N} will only sleep in a pen with a prime number.\nHow many pens could ${N} choose?`,p.length,["A prime has exactly two factors: 1 and itself.","Cross out multiples of 2, 3, 5 and 7."],`The primes are ${p.join(", ")}.`)},
+ N=>{const g=lv(rnd(24,95),rnd(115,385),rnd(215,685)),d=lv(rnd(3,9),rnd(12,28),rnd(24,58));return num(`${N} eats ${g} g of food each day.\nHow many grams is that in ${d} days?`,g*d,[`Use long multiplication: ${g} × ${d}.`,d%10===0?`Split it: ${g} × 10, then multiply that by ${d/10}.`:d<10?`Split it: ${g-g%10} × ${d} and ${g%10} × ${d}, then add.`:`Split it: ${g} × ${d-d%10} and ${g} × ${d%10}, then add.`],`${g} × ${d} = ${g*d} g.`)},
+ N=>{const k=pick(lv([3,4,5],[6,7,8,9],[11,12])),b=lv(rnd(24,95),rnd(115,460),rnd(230,780)),r=rnd(1,k-1),t=b*k+r;return num(`The centre has ${t} food pellets. Each box holds ${k} pellets.\nHow many boxes are needed to hold them all?`,b+1,[`Use short division: ${t} ÷ ${k}.`,"Think about the remainder. Do those pellets need a box too?"],`${t} ÷ ${k} = ${b} remainder ${r}, so ${b+1} boxes.`)},
+ N=>{const [a,b,c,d]=pick(lv([[1,2,1,4],[1,4,2,4],[2,5,1,5],[1,3,1,6]],[[1,4,3,8],[2,3,1,6],[1,2,3,10],[3,4,5,8],[2,5,7,10],[1,3,4,9]],[[3,4,5,12],[2,3,5,9],[4,5,7,15],[5,6,7,12]]));const L=a*(d/b)+c;return frac(`${N} drinks ${a}/${b} of a litre in the morning and ${c}/${d} of a litre in the afternoon.\nHow many litres is that altogether? (Type a fraction, like 5/8 or 1 1/4.)`,L,d,["Give both fractions the same denominator.",`Change ${a}/${b} into something over ${d}.`])},
+ N=>{const [a,b]=pick(lv([[1,2],[1,4],[1,3]],[[2,3],[3,4],[2,5],[3,8],[5,6]],[[5,8],[7,9],[7,12],[9,10]])),n=lv(rnd(3,8),rnd(4,11),rnd(9,24));return frac(`Each of ${n} animals eats ${a}/${b} of a tin of food.\nHow many tins is that? (Type a whole number or a mixed number, like 2 1/2.)`,a*n,b,["Multiply the top number by the number of animals.","Then work out how many whole tins fit inside."])},
+ N=>{const s=lv(rnd(12,48)*10,rnd(115,480),rnd(1150,4800)),g=lv(rnd(1,9)*10,rnd(12,95),rnd(105,995)),l=lv(rnd(1,4)*10,rnd(5,40),rnd(55,495));return num(`${N} weighed ${(s/100).toFixed(2)} kg on arrival, gained ${(g/100).toFixed(2)} kg, then lost ${(l/100).toFixed(2)} kg while moving pens.\nWhat is the weight now, in kg?`,(s+g-l)/100,["Do it in two steps: add, then subtract.","Line up the decimal points."],`The weight is ${((s+g-l)/100).toFixed(2)} kg.`,"kg")},
+ N=>{const kg=lv(rnd(1,3),rnd(12,48)/10,rnd(25,60)/10),feed=pick(lv([100],[50,75,125],[135,165,185])),n=lv(rnd(2,4),rnd(3,6),rnd(7,9));const g=Math.round(kg*1000)-feed*n;return num(`A ${kg} kg bag of food is opened. You take out ${n} scoops of ${feed} g.\nHow many grams are left?`,g,["1 kg = 1,000 g.",`First find the weight of ${n} scoops.`],`${Math.round(kg*1000)} − ${feed*n} = ${g} g.`,"g")},
+ N=>{const cost=lv(rnd(1,5),rnd(3,12),rnd(11,32))*400,[pc,f]=pick(lv([[50,2],[10,10]],[[25,4],[50,2],[20,5],[10,10]],[[5,20],[20,5],[25,4]]));return num(`${N}'s medicine costs ${money(cost)}. A vet gives a ${pc}% discount.\nHow much do you pay, in pounds?`,(cost-cost/f)/100,[`${pc}% is the same as 1/${f}.`,"Find the discount, then take it away."],`You pay ${money(cost-cost/f)}.`,"£")},
+ N=>{const t=pick(lv([40,60,80,100],[40,60,80,120,200],[240,360,480,640])),pc=pick(lv([10,20,50],[15,30,35,45,60],[15,35,45,65,85]));return num(`The centre needs £${t} for a new roof on ${N}'s pen. You have raised ${pc}% of it.\nHow many pounds do you still need?`,t-t*pc/100,["Find 10% first, then 5%.",`You still need ${100-pc}%.`],`${100-pc}% of £${t} is £${t-t*pc/100}.`,"£")},
+ N=>{const L=lv(rnd(6,9),rnd(8,15),rnd(24,60)),W=lv(rnd(5,7),rnd(6,10),rnd(15,35)),a=rnd(2,L-3),b=rnd(2,W-3);return num(`${N}'s pen is a ${L} m by ${W} m rectangle with a ${a} m by ${b} m rectangle cut out of one corner, making an L shape.\nHow many metres of fence go all the way round?`,2*(L+W),["Sketch it and label every side.","Compare the two short sides of the cut with the sides they replace."],`It is the same as the full rectangle: ${2*(L+W)} m.`,"m")},
+ N=>{const L=lv(rnd(6,10),rnd(9,18),rnd(23,48)),W=lv(rnd(5,8),rnd(6,12),rnd(14,29)),a=lv(rnd(2,3),rnd(2,5),rnd(6,13)),b=lv(2,rnd(2,4),rnd(4,9));return num(`${N}'s enclosure is ${L} m by ${W} m. It has a pond in it, ${a} m by ${b} m.\nWhat area of grass is left, in square metres?`,L*W-a*b,["Area of a rectangle = length × width.","Take the pond's area away from the whole area."],`${L*W} − ${a*b} = ${L*W-a*b} m².`,"m²")},
+ N=>{const h=rnd(6,9),m=pick(lv([15,30],[15,30,40,50],[35,40,55])),gap=pick(lv([15,30],[35,45,55,75],[85,95,110])),n=lv(3,rnd(3,4),rnd(4,5));const t=h*60+m+gap*(n-1),ans=`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;return {type:"time",q:`${N} is fed every ${gap} minutes. The first feed is at ${h}:${m}.\nWhat time is feed number ${n}? (Type it like 10:05, using the 24-hour clock.)`,a:ans,hint:[`There are only ${n-1} gaps between ${n} feeds.`,"Add one gap at a time. There are 60 minutes in an hour."],why:`It is at ${ans}.`}},
+ N=>{const a=lv(rnd(4,8)*10,rnd(35,80),rnd(47,89)),b=lv(rnd(3,7)*10,rnd(25,70),rnd(38,76));return num(`A ramp into ${N}'s pen meets the straight ground. Three angles sit together on the straight line: ${a}°, ${b}° and a missing one.\nWhat is the missing angle?`,180-a-b,["Angles on a straight line add up to 180°.","Add the two you know first."],`180 − ${a} − ${b} = ${180-a-b}°.`,"°")}
 ];
 
 // ---------- English: [question, right, wrong..., hint, why] ----------
@@ -120,15 +122,36 @@ const ENGLISH=[
  S("vehicle","The rescue _____ arrived quickly.","car or van")
 ];
 
+// ---------- school topics: history, space, forces, mountains ----------
+const TOPICS=[
+ C("Vikings: where did the Vikings sail from?","Scandinavia",["Egypt", "Italy", "Australia"],"Think of Norway, Denmark and Sweden.","They came from what is now Norway, Denmark and Sweden."),
+ C("Vikings: what was a Viking warship called?","a longship",["a canoe", "a submarine", "a steamboat"],"Its shape is in its name.","Longships could sail at sea and up shallow rivers."),
+ C("Vikings: which English city did the Vikings call Jorvik?","York",["London", "Bristol", "Liverpool"],"Jorvik sounds a bit like it.","Jorvik is the city we now call York."),
+ C("Vikings: which king of Wessex fought to hold back the Vikings?","Alfred the Great",["Henry VIII", "William the Conqueror", "King John"],"He is known as 'the Great'.","Alfred the Great defended Wessex against the Vikings."),
+ C("Vikings: what were Viking letters called?","runes",["hieroglyphs", "emojis", "numerals"],"It rhymes with 'tunes'.","Vikings carved runes into wood, bone and stone."),
+ C("Space: how long does Earth take to go once round the Sun?","about 365 days",["about 24 hours", "about 28 days", "about 7 days"],"We call this a year.","One orbit is about 365¼ days."),
+ C("Space: why do we have day and night?","Earth spins on its axis",["The Sun goes round Earth each day", "The Moon blocks the Sun every night", "Clouds cover the Sun"],"It takes about 24 hours.","As Earth spins, our side turns towards and away from the Sun."),
+ C("Space: what does the Moon orbit?","the Earth",["the Sun only", "Mars", "Jupiter"],"It is our closest neighbour in space.","The Moon orbits the Earth about once a month."),
+ C("Space: what is the Sun?","a star",["a planet", "a moon", "a comet"],"It makes its own light.","The Sun is the star at the centre of our solar system."),
+ C("Forces: which force pulls a dropped acorn to the ground?","gravity",["friction", "magnetism", "upthrust"],"It acts on everything near Earth.","Gravity pulls objects towards the centre of the Earth."),
+ C("Forces: which force slows a sledge on grass?","friction",["gravity pushing forwards", "upthrust", "magnetism"],"It happens when surfaces rub.","Friction acts against movement between surfaces."),
+ C("Forces: what slows a falling parachute?","air resistance",["water resistance", "magnetism", "gravity"],"Think about what the parachute catches.","Air pushes up against the large canopy."),
+ C("Forces: what unit do we measure force in?","newtons",["litres", "grams", "degrees"],"It is named after a famous scientist.","Force is measured in newtons (N)."),
+ C("Mountains: what is the highest mountain in the UK?","Ben Nevis",["Snowdon", "Scafell Pike", "Everest"],"It is in Scotland.","Ben Nevis is in the Scottish Highlands."),
+ C("Mountains: in which mountain range is Mount Everest?","the Himalayas",["the Alps", "the Andes", "the Pennines"],"It is in Asia.","Everest is in the Himalayas."),
+ C("Mountains: how do fold mountains form?","Earth's plates push together",["Rain piles up soil", "Rivers stack rocks", "Wind blows sand into heaps"],"Think about what happens deep underground.","When plates collide, the rock crumples upwards.")
+];
+
 const KEY="animal-rescue";
 let S0={coins:0,released:0,animals:[],used:{m:[],e:[]}}, state={...S0};
 try{Object.assign(state,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 let run=null;
 // use every question once before any repeats
-function draw(key,len){let left=[...Array(len).keys()].filter(i=>!state.used[key].includes(i));if(!left.length){state.used[key]=[];left=[...Array(len).keys()]}const i=pick(left);state.used[key].push(i);return i}
+function draw(key,len){state.used[key]=state.used[key]||[];let left=[...Array(len).keys()].filter(i=>!state.used[key].includes(i));if(!left.length){state.used[key]=[];left=[...Array(len).keys()]}const i=pick(left);state.used[key].push(i);return i}
 const maths=name=>{const q=MATHS[draw("m",MATHS.length)](name);q.q=q.q.replace(/(^|\n|\. )your new/g,"$1Your new");return q};
 const english=()=>ENGLISH[draw("e",ENGLISH.length)];
+const topic=()=>TOPICS[draw("t",TOPICS.length)];
 
 const info=id=>ANIMALS.find(a=>a.id===id);
 function home(){
@@ -136,6 +159,9 @@ function home(){
   $("coins").textContent=state.coins;$("released").textContent=state.released;
   $("rank").textContent=state.released>=15?"🏆 Head Vet":state.released>=8?"🥇 Senior Keeper":state.released>=3?"🌿 Keeper":"🌱 New Volunteer";
   const h=$("home");h.replaceChildren();
+  const pickLv=el("select",{style:"font:inherit;padding:8px 12px;border-radius:12px",onchange:e=>{state.level=+e.target.value;save();home()}});
+  ["🌱 Explorer (easier)","⭐ Adventurer","🏆 Champion (harder)"].forEach((t,i)=>pickLv.add(new Option(t,i)));pickLv.value=state.level??1;
+  h.append(el("p",{},el("label",{},"Level: ",pickLv)),el("small",{textContent:lv("Smaller numbers, fewer choices and a free first hint.","Year 5 practice.","Bigger numbers, one hint only, and more coins.")}));
   h.append(el("h2",{textContent:"In our care"}));
   const grid=el("div",{className:"grid"});
   state.animals.forEach((p,i)=>{
@@ -163,22 +189,23 @@ function release(i){const p=state.animals.splice(i,1)[0],a=info(p.id);state.rele
   panel("🎉 "+p.name+" is ready!",`${a.icon}\n${p.name} the ${a.kind} is fit and happy, thanks to you.\n+50 coins`)}
 function panel(title,text){run=null;$("home").hidden=true;$("play").hidden=false;$("progress").textContent=title;$("q").textContent=text;$("answers").replaceChildren();$("feedback").textContent="";$("hint").hidden=$("say").hidden=$("next").hidden=true;$("coins").textContent=state.coins;$("released").textContent=state.released}
 function rescue(id){const n="your new "+info(id).kind;
-  begin([maths(n),english(),maths(n),english(),maths(n)],"Rescue",()=>{
+  begin([maths(n),english(),maths(n),topic(),maths(n)],"Rescue",()=>{
     panel("Rescued! 🎉",`${info(id).icon}\nWhat will you call your new ${info(id).kind}?`);
     const box=el("input",{maxLength:16,placeholder:"Name","ariaLabel":"Animal's name"});
     $("answers").append(box,el("button",{textContent:"Welcome them in",onclick:()=>{state.animals.push({id,name:box.value.trim()||"Biscuit",hearts:1,items:[]});save();home()}}));box.focus()})}
 function care(i){const p=state.animals[i];
-  begin(shuffle([maths(p.name),maths(p.name),english()]),"Care round",()=>{p.hearts=Math.min(5,p.hearts+1);save();panel("Care round done 💚",`${info(p.id).icon}\n${p.name} is feeling better. +1 heart`)})}
+  begin(shuffle([maths(p.name),english(),topic()]),"Care round",()=>{p.hearts=Math.min(5,p.hearts+1);save();panel("Care round done 💚",`${info(p.id).icon}\n${p.name} is feeling better. +1 heart`)})}
 function begin(qs,label,done){run={qs,i:0,label,done};$("home").hidden=true;$("play").hidden=false;ask()}
 function ask(){
   const q=run.qs[run.i];run.hints=0;run.tries=0;
   $("progress").textContent=`${run.label}: ${run.i+1} of ${run.qs.length}`;$("q").textContent=q.q;$("feedback").textContent="";
   $("next").hidden=true;$("hint").hidden=false;$("hint").disabled=false;$("say").hidden=q.type!=="spell";
   const box=$("answers");box.replaceChildren();
-  if(q.type==="choice")shuffle(q.o).forEach(v=>box.append(el("button",{className:"opt",textContent:v,onclick:e=>check(v===q.o[0],e.target)})));
+  if(q.type==="choice")shuffle(lv([q.o[0],...shuffle(q.o.slice(1)).slice(0,2)],q.o,q.o)).forEach(v=>box.append(el("button",{className:"opt",textContent:v,onclick:e=>check(v===q.o[0],e.target)})));
   else{const inp=el("input",{autocomplete:"off",spellcheck:false,ariaLabel:"Your answer",placeholder:q.unit?"Answer in "+q.unit:"Your answer"});inp.setAttribute("autocorrect","off");inp.setAttribute("autocapitalize","off");
     const go=el("button",{textContent:"Check",style:"align-self:flex-start",onclick:()=>{if(!inp.value.trim())return;check(correct(q,inp.value))}});
     inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go.click()}};box.append(inp,go);inp.focus()}
+  if(state.level===0)$("hint").click();
 }
 function correct(q,raw){
   const v=raw.trim().toLowerCase();
@@ -189,13 +216,13 @@ function correct(q,raw){
 }
 function check(ok,button){
   const q=run.qs[run.i];
-  if(ok){FX.right();const won=run.tries||run.hints?5:10;state.coins+=won;save();$("coins").textContent=state.coins;finish(`✅ Brilliant! +${won} coins\n${q.why}`);return}
+  if(ok){FX.right();const free=state.level===0?1:0,won=run.tries||run.hints>free?lv(5,5,8):lv(10,10,15);state.coins+=won;save();$("coins").textContent=state.coins;finish(`✅ Brilliant! +${won} coins\n${q.why}`);return}
   FX.wrong();run.tries++;if(button)button.disabled=true;
   if(run.tries>=3)finish(`Good effort. ${q.why}`);
   else $("feedback").textContent="Not quite. Have another go, or try a hint.";
 }
 function finish(msg){$("feedback").textContent=msg;$("answers").querySelectorAll("button,input").forEach(b=>b.disabled=true);$("hint").hidden=true;$("next").hidden=false;$("next").focus()}
-$("hint").onclick=()=>{const q=run.qs[run.i];$("feedback").textContent="💡 "+q.hint.slice(0,++run.hints).join("\n💡 ");if(run.hints>=q.hint.length)$("hint").disabled=true};
+$("hint").onclick=()=>{const q=run.qs[run.i];$("feedback").textContent="💡 "+q.hint.slice(0,++run.hints).join("\n💡 ");if(run.hints>=Math.min(q.hint.length,lv(9,9,1)))$("hint").disabled=true};
 $("next").onclick=()=>{if(!run)return home();if(++run.i<run.qs.length)return ask();run.done()};
 $("back").onclick=home;
 let talking=null;

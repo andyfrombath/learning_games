@@ -67,6 +67,72 @@ const THEMES = [
   "finale": "Your treehouse is built!"
  },
  {
+ "id": "sky",
+ "name": "✈️ Sky Explorers",
+ "seasonal": false,
+ "bg": "#123a6b",
+ "land": "#5a8fc4",
+ "places": [
+  [
+   "Control Tower",
+   "🗼"
+  ],
+  [
+   "Cloud Library",
+   "☁️"
+  ],
+  [
+   "Map Room",
+   "🗺️"
+  ],
+  [
+   "Hangar",
+   "🔧"
+  ]
+ ],
+ "parts": [
+  "🛞",
+  "🪽",
+  "⚙️",
+  "✈️"
+ ],
+ "goal": "Finish all four places to build your plane.",
+ "finale": "Chocks away! Your plane takes off!"
+},
+ {
+ "id": "london",
+ "name": "🏰 Old London 1666",
+ "seasonal": false,
+ "bg": "#3a1f14",
+ "land": "#8a5a2b",
+ "places": [
+  [
+   "Pudding Lane",
+   "🥧"
+  ],
+  [
+   "River Thames",
+   "🛶"
+  ],
+  [
+   "Diary Desk",
+   "📜"
+  ],
+  [
+   "St Paul's",
+   "⛪"
+  ]
+ ],
+ "parts": [
+  "🧱",
+  "🪜",
+  "🏠",
+  "🔔"
+ ],
+ "goal": "Finish all four places to rebuild the street.",
+ "finale": "The street is rebuilt, in stone this time!"
+},
+ {
   "id": "newyear",
   "name": "🎆 New Year Party",
   "seasonal": true,
