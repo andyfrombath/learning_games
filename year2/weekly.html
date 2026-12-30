@@ -32,7 +32,7 @@ input{font:inherit;font-size:1.4rem;width:8em;text-align:center;border-radius:12
 <div id="home"><div class="grid" id="tiles"></div><div id="mystery" style="margin:12px 0"></div><p id="msg" aria-live="polite"></p></div>
 <div id="play" hidden><p id="count"></p><div id="box"></div><button id="next" class="gold" hidden>Next ➡</button> <button id="back">Back</button></div>
 <h2>Weeks completed</h2><div id="shelf"></div>
-<script src="../players.js"></script><script src="weeks.js"></script><script src="../year5/weeks5.js"></script><script src="../fx.js"></script><script src="quiz.js"></script>
+<script src="../players.js"></script><script src="../log.js"></script><script src="weeks.js"></script><script src="../year5/weeks5.js"></script><script src="../fx.js"></script><script src="quiz.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 let state = Object.assign({done:{}, stars:0}, Store.get("weekly-quest", {}));

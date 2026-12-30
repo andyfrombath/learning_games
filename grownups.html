@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>For grown-ups: practice report</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f2f4fa;color:#16213f;max-width:720px;margin:0 auto;padding:16px}
+h1{margin:.3em 0}a{color:#16213f}
+section{background:#fff;border-radius:16px;padding:14px 16px;margin:14px 0;box-shadow:0 2px 8px #0002}
+h2{margin:0 0 8px}h3{margin:14px 0 4px;font-size:1rem}
+.nums{display:flex;gap:8px;flex-wrap:wrap}.nums div{flex:1 1 130px;background:#eef1fb;border-radius:12px;padding:8px 10px}.nums b{display:block;font-size:1.5rem}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:5px 4px;border-bottom:1px solid #e3e7f3}
+.days{display:flex;gap:4px;align-items:flex-end;height:90px}.days div{flex:1;text-align:center;font-size:.7rem}.days i{display:block;background:#1f7a55;border-radius:4px 4px 0 0}
+li{margin:4px 0}small{color:#4a567a}
+button{font:600 1rem system-ui;border:0;border-radius:12px;padding:10px 16px;background:#16213f;color:#fff;cursor:pointer;margin-right:8px}
+#me{display:none!important}@media print{button,a{display:none}body{background:#fff}section{box-shadow:none;break-inside:avoid}}
+</style></head><body>
+<p><a href="index.html">⬅ All games</a></p>
+<h1>For grown-ups</h1>
+<p>Practice on <b>this device and browser only</b>. Time and scores are recorded from when this page was added.</p>
+<p><button id="copy">Copy summary</button><button onclick="print()">Print</button> <span id="said" role="status"></span></p>
+<div id="report"></div>
+<script src="players.js"></script><script src="log.js"></script>
+<script>
+const SUBJECTS = {maths:"Maths", spell:"Spelling", english:"Reading and grammar", explore:"Topics"};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+const span = (from, to) => Array.from({length:to - from}, (_, i) => LOG.today(ago(from + i)));
+const total = (log, keys) => keys.reduce((t, k) => {
+  const d = log.days[k]; if (!d) return t;
+  t.sec += d.sec; if (d.sec || Object.keys(d.s).length) t.days++;
+  for (const [s, [n, ok]] of Object.entries(d.s)) { const x = t.s[s] || (t.s[s] = [0, 0]); x[0] += n; x[1] += ok; t.n += n; t.ok += ok; }
+  for (const [g, sec] of Object.entries(d.g)) t.g[g] = (t.g[g] || 0) + sec;
+  return t;
+}, {sec:0, days:0, n:0, ok:0, s:{}, g:{}});
+const mins = sec => sec && sec < 60 ? "under 1" : Math.round(sec / 60);
+const pct = a => a && a[0] ? Math.round(100 * a[1] / a[0]) + "%" : "–";
+let text = [];
+const html = PL.list.map(p => {
+  const log = LOG.read(p.prefix), week = total(log, span(0, 7)), before = total(log, span(7, 14)), all = total(log, Object.keys(log.days));
+  const bars = span(0, 14).reverse().map(k => [k, (log.days[k] || {}).sec || 0]), max = Math.max(600, ...bars.map(b => b[1]));
+  const trend = s => { const a = week.s[s], b = before.s[s]; if (!a || !b || a[0] < 5 || b[0] < 5) return "–"; const d = a[1]/a[0] - b[1]/b[0]; return d > .05 ? "⬆ improving" : d < -.05 ? "⬇ lower" : "➡ steady"; };
+  const creatures = PL.read(p.prefix + "album", []).length, medals = Object.values(PL.read(p.prefix + "sports", {})).filter(Boolean).length;
+  const missed = log.missed.slice().sort((a, b) => b.n - a.n).slice(0, 8);
+  text.push(`${p.name} (Year ${p.year}), last 7 days: ${week.days} day(s), ${mins(week.sec)} minute(s), ${week.n} question(s), ${pct([week.n, week.ok])} right first time.` +
+    Object.entries(SUBJECTS).filter(([s]) => week.s[s]).map(([s, n]) => ` ${n}: ${pct(week.s[s])} of ${week.s[s][0]}.`).join(""));
+  return `<section><h2>${esc(p.avatar)} ${esc(p.name)} <small>Year ${p.year}</small></h2>
+  <h3>Effort, last 7 days</h3>
+  <div class="nums"><div><b>${week.days}</b>days practised</div><div><b>${mins(week.sec)}</b>minutes playing</div><div><b>${week.n}</b>questions answered</div><div><b>${pct([week.n, week.ok])}</b>right first time</div></div>
+  <h3>Minutes per day, last 14 days</h3>
+  <div class="days">${bars.map(([k, s]) => `<div title="${k}: ${mins(s)} minutes">${s ? mins(s).toString().replace("under 1", "<1") : ""}<i style="height:${Math.round(55 * s / max)}px"></i>${+k.slice(8)}</div>`).join("")}</div>
+  <h3>Subjects</h3>
+  <table><tr><th></th><th>Last 7 days</th><th>All time</th><th>Compared with the week before</th></tr>
+  ${Object.entries(SUBJECTS).map(([s, n]) => `<tr><td>${n}</td><td>${pct(week.s[s])} of ${week.s[s] ? week.s[s][0] : 0}</td><td>${pct(all.s[s])} of ${all.s[s] ? all.s[s][0] : 0}</td><td>${trend(s)}</td></tr>`).join("")}</table>
+  <h3>Worth practising together</h3>
+  ${missed.length ? `<ul>${missed.map(m => `<li>${esc(m.q)} <small>Answer: <b>${esc(m.a)}</b>${m.n > 1 ? ` · missed ${m.n} times` : ""}</small></li>`).join("")}</ul>` : "<p>Nothing yet.</p>"}
+  <p><small>All time: ${all.days} day(s), ${mins(all.sec)} minute(s)${Object.entries(all.g).sort((a, b) => b[1] - a[1]).map(([g, s]) => `, ${g} ${mins(s)}`).join("")}. Rewards: ${creatures} creature(s), medals in ${medals} sport(s).</small></p></section>`;
+});
+document.getElementById("report").innerHTML = html.join("") || "<section>No players on this device yet.</section>";
+document.getElementById("copy").onclick = () => navigator.clipboard.writeText(text.join("\n\n")).then(
+  () => document.getElementById("said").textContent = "Copied.", () => document.getElementById("said").textContent = "Couldn't copy here. Use Print instead.");
+</script></body></html>

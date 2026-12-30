@@ -18,10 +18,11 @@ const SOUND_ALIKE = ["hour","whole","write","blue","great","knee","eat","tie","w
 function ask(box, q, section, done) {
   const [text, right, ...wrong] = q;
   box.innerHTML = '<p class="qt"></p><div class="ans"></div><p class="fb" aria-live="polite"></p>';
-  const [qt, ans, fb] = box.children; let missed = false;
+  const [qt, ans, fb] = box.children; let missed = false, logged = false;
+  const note = ok => { if (!logged && typeof LOG !== "undefined") { logged = true; LOG.answer(section, ok, text, right); } };
   qt.textContent = text;
-  const win = () => { FX.right(); fb.textContent = "Brilliant! ⭐"; ans.querySelectorAll("button,input").forEach(e=>e.disabled=true); done(!missed); };
-  const lose = () => { missed = true; FX.wrong(); fb.textContent = "Good try. Have another go!"; };
+  const win = () => { note(true); FX.right(); fb.textContent = "Brilliant! ⭐"; ans.querySelectorAll("button,input").forEach(e=>e.disabled=true); done(!missed); };
+  const lose = () => { note(false); missed = true; FX.wrong(); fb.textContent = "Good try. Have another go!"; };
   const choices = () => {
     ans.innerHTML = ""; qt.textContent = text;
     for (const o of FX.place(LV===0 ? [right, shuffle(wrong)[0]] : [right, ...wrong])) {

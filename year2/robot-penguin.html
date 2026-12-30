@@ -108,7 +108,7 @@ h1{font-size:26px}
 </section>
 </main>
 
-<script src="../players.js"></script><script src="weeks.js"></script><script src="../year5/weeks5.js"></script>
+<script src="../players.js"></script><script src="../log.js"></script><script src="weeks.js"></script><script src="../year5/weeks5.js"></script>
 <script src="../fx.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -283,14 +283,14 @@ function ask() {
   const button = (text, fn, cls) => { const b = document.createElement("button"); b.textContent = text; if (cls) b.className = cls; b.onclick = fn; return b; };
   if (q.type === "choice") {
     FX.place(PLAYER.level === 0 && q.o.length > 2 ? [q.o[0], ...shuffle(q.o.slice(1)).slice(0, q.o.length - 2)] : q.o).forEach(v => box.append(button(v, ev => {
-      if (v === q.o[0]) right(q); else { ev.target.disabled = true; $("feedback").textContent = "So close! Try another one. 💪"; }
+      if (v === q.o[0]) right(q); else { note(q, false); ev.target.disabled = true; $("feedback").textContent = "So close! Try another one. 💪"; }
     })));
   } else if (q.type === "num") {
     let typed = "";
     const out = document.createElement("div"); out.id = "typed"; out.textContent = "_";
     const pad = document.createElement("div"); pad.className = "pad";
     ["1","2","3","4","5","6","7","8","9","⌫","0","✔"].forEach(k => pad.append(button(k, () => {
-      if (k === "✔") { if (!typed) return; if (Number(typed) === q.a) right(q); else { $("feedback").textContent = "Not yet. " + q.why + " Try again!"; typed = ""; } }
+      if (k === "✔") { if (!typed) return; if (Number(typed) === q.a) right(q); else { note(q, false); $("feedback").textContent = "Not yet. " + q.why + " Try again!"; typed = ""; } }
       else typed = k === "⌫" ? typed.slice(0, -1) : (typed + k).slice(0, 7);
       out.textContent = typed || "_";
     }, k === "✔" ? "go" : k === "⌫" ? "alt" : "")));
@@ -302,15 +302,18 @@ function ask() {
       ev.target.disabled = true; built.push(w); out.textContent = built.join(" ");
       if (built.length === words.length) {
         if (built.join(" ") === q.a) right(q);
-        else $("feedback").textContent = "Nearly! Press Start again. Look for the capital letter.";
+        else note(q, false), $("feedback").textContent = "Nearly! Press Start again. Look for the capital letter.";
       }
     }));
     const reset = button("Start again", () => { built = []; out.textContent = "_"; tiles.forEach(t => t.disabled = false); $("feedback").textContent = ""; }, "alt");
     box.append(out, ...tiles, reset);
   }
 }
+const SUBJECT = {words:"spell", story:"english", maths:"maths", shapes:"maths", nature:"explore", space:"explore"};
+// records the first try at each question
+function note(q, ok) { const seen = run.noted || (run.noted = new Set()); if (seen.has(run.i)) return; seen.add(run.i); LOG.answer(SUBJECT[run.place] || "english", ok, q.q, q.type === "choice" ? q.o[0] : q.a); }
 function right(q) {
-  FX.right(); state.stars++; save(); $("stars").textContent = state.stars;
+  note(q, true); FX.right(); state.stars++; save(); $("stars").textContent = state.stars;
   $("answers").querySelectorAll("button").forEach(b => b.disabled = true);
   $("feedback").textContent = "⭐ Brilliant! " + q.why;
   $("next").hidden = false; $("next").focus();

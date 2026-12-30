@@ -48,7 +48,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 <div id="pad" hidden><div class="row" style="justify-content:space-between"><small>✏️ Working out: write here with your finger, pencil or mouse</small><button class="soft" id="wipe">Clear</button></div><canvas id="ink" aria-label="Working out space"></canvas></div>
 </section>
 </main>
-<script src="../players.js"></script>
+<script src="../players.js"></script><script src="../log.js"></script>
 <script src="../fx.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -163,9 +163,9 @@ let run=null;
 if(PLAYER.year===2){MATHS.splice(0,MATHS.length,...R2.maths);ENGLISH.splice(0,ENGLISH.length,...R2.english);TOPICS.splice(0,TOPICS.length,...R2.topics)}
 // use every question once before any repeats
 function draw(key,len){state.used[key]=state.used[key]||[];let left=[...Array(len).keys()].filter(i=>!state.used[key].includes(i));if(!left.length){state.used[key]=[];left=[...Array(len).keys()]}const i=pick(left);state.used[key].push(i);return i}
-const maths=name=>{const q=MATHS[draw("m",MATHS.length)](name);q.q=q.q.replace(/(^|\n|\. )your new/g,"$1Your new");return q};
-const english=()=>ENGLISH[draw("e",ENGLISH.length)];
-const topic=()=>TOPICS[draw("t",TOPICS.length)];
+const maths=name=>{const q=MATHS[draw("m",MATHS.length)](name);q.cat="maths";q.q=q.q.replace(/(^|\n|\. )your new/g,"$1Your new");return q};
+const english=()=>{const q=ENGLISH[draw("e",ENGLISH.length)];q.cat=q.type==="spell"?"spell":"english";return q};
+const topic=()=>{const q=TOPICS[draw("t",TOPICS.length)];q.cat="explore";return q};
 
 const info=id=>ANIMALS.find(a=>a.id===id);
 function home(){
@@ -243,6 +243,7 @@ function correct(q,raw){
 }
 function check(ok,button){
   const q=run.qs[run.i];
+  if(!run.tries)LOG.answer(q.cat,ok,q.q,q.type==="choice"?q.o[0]:q.a);
   if(ok){FX.right();const free=state.level===0?1:0,won=run.tries||run.hints>free?lv(5,5,8):lv(10,10,15);state.coins+=won;save();$("coins").textContent=state.coins;finish(`✅ Brilliant! +${won} coins\n${q.why}`);return}
   FX.wrong();run.tries++;if(button)button.disabled=true;
   if(run.tries>=3){finish(`Good effort. ${q.why}`);if(q.how)showSteps(q,q.why)}
