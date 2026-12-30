@@ -24,7 +24,7 @@ h1{margin:4px 0;font-size:34px;color:var(--gold)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0a103066,#0a103066),url(../images/space-island.webp) center/cover}
 .stats{display:flex;gap:10px;font-weight:bold}.stats span{background:#ffffff1f;border-radius:30px;padding:6px 14px}
 </style>
-<header><h1>🐧 Robot Penguin Island</h1><div class="stats"><span>⭐ <b id="stars">0</b></span><span>🤖 Robots built <b id="launches">0</b></span></div></header>
+<header><a href="../index.html" style="color:#fff">⬅ All games</a><h1>🐧 Robot Penguin Island</h1><div class="stats"><span>⭐ <b id="stars">0</b></span><span>🤖 Robots built <b id="launches">0</b></span></div></header>
 <p data-bonus="Mixed review: not linked to a school week" data-skills="Spelling, sentences, number work, shapes, living things and space"></p>
 
 <section id="home">
@@ -108,6 +108,7 @@ h1{font-size:26px}
 </section>
 </main>
 
+<script src="../players.js"></script><script src="weeks.js"></script><script src="../year5/weeks5.js"></script>
 <script src="../fx.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -179,10 +180,11 @@ const BANK = {
   ]
 };
 function mathsQ() {
-  const kind = rnd(0, 6);
+  const kind = rnd(0, 6), lev = (a, b, d) => [a, b, d][PLAYER.level];
   const num = (q, a, why) => ({type:"num", q, a, why});
-  if (kind === 0) { const a = rnd(12, 48), b = rnd(11, 40); return num(`A penguin catches ${a} fish, then ${b} more.\nHow many fish?`, a + b, "Add the tens, then the ones."); }
-  if (kind === 1) { const a = rnd(25, 60), b = rnd(4, 19); return num(`There are ${a} bolts. The robot uses ${b}.\nHow many are left?`, a - b, "Take away the tens, then the ones."); }
+  if (PLAYER.year === 5) { LV = PLAYER.level; const [text, right] = GEN[P(["y5mult","y5div","y5add","y5factor","y5square"])](); return num(text, Number(right), "The answer is " + right + "."); }
+  if (kind === 0) { const a = lev(rnd(11,25), rnd(12,48), rnd(35,68)), b = lev(rnd(2,9), rnd(11,40), rnd(17,29)); return num(`A penguin catches ${a} fish, then ${b} more.\nHow many fish?`, a + b, "Add the tens, then the ones."); }
+  if (kind === 1) { const a = lev(rnd(12,20), rnd(25,60), rnd(61,95)), b = lev(rnd(2,9), rnd(4,19), rnd(26,58)); return num(`There are ${a} bolts. The robot uses ${b}.\nHow many are left?`, a - b, "Take away the tens, then the ones."); }
   if (kind === 2) { const t = [2,5,10][rnd(0,2)], n = rnd(2, 10); return num(`${n} penguins have ${t} fish each.\nHow many fish?`, n * t, `Count in ${t}s, ${n} times.`); }
   if (kind === 3) { const n = rnd(1, 10) * 2; return num(`Share ${n} fish between 2 penguins.\nHow many each?`, n / 2, "Halve the number."); }
   if (kind === 4) { const t = [5,10][rnd(0,1)], s = t * rnd(1, 6), seq = [s, s + t, s + 2 * t, s + 3 * t], g = rnd(1, 3), a = seq[g]; seq[g] = "__"; return num(`Fill the gap:\n${seq.join(",  ")}`, a, `Count in ${t}s.`); }
@@ -190,7 +192,20 @@ function mathsQ() {
   const a = rnd(1, 19); return num(`? + ${a} = 20`, 20 - a, "That is a number bond to 20.");
 }
 
-const KEY = "penguin-island";
+// Year 5 players get Year 5 questions in the same places
+if (PLAYER.year === 5) {
+  LV = PLAYER.level;
+  const word = ([q, r, ...w]) => c(q, r, w, "The answer is " + r + ".");
+  const gen = (key, n) => Array.from({length:n}, () => word(GEN[key]()));
+  Object.assign(BANK, {
+    words: SPELL5[PLAYER.level].map(([, r, ...w]) => c("Which word is spelt the right way?", r, w, "The word is " + r + ".")),
+    story: ENGLISH5[PLAYER.level].map(word),
+    shapes: [...gen("y5area", 5), ...gen("y5angle", 4)],
+    nature: [...WEEKS5[5].explore, ...WEEKS5[1].explore].map(word),
+    space: WEEKS5[3].explore.map(word)
+  });
+}
+const KEY = PK("penguin-island");
 let state = {stars:0, parts:[], launches:0, logDay:"", name:""};
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
 let extra = [], store = null, run = null;
@@ -267,7 +282,7 @@ function ask() {
   const box = $("answers"); box.replaceChildren();
   const button = (text, fn, cls) => { const b = document.createElement("button"); b.textContent = text; if (cls) b.className = cls; b.onclick = fn; return b; };
   if (q.type === "choice") {
-    FX.place(q.o).forEach(v => box.append(button(v, ev => {
+    FX.place(PLAYER.level === 0 && q.o.length > 2 ? [q.o[0], ...shuffle(q.o.slice(1)).slice(0, q.o.length - 2)] : q.o).forEach(v => box.append(button(v, ev => {
       if (v === q.o[0]) right(q); else { ev.target.disabled = true; $("feedback").textContent = "So close! Try another one. 💪"; }
     })));
   } else if (q.type === "num") {
@@ -276,7 +291,7 @@ function ask() {
     const pad = document.createElement("div"); pad.className = "pad";
     ["1","2","3","4","5","6","7","8","9","⌫","0","✔"].forEach(k => pad.append(button(k, () => {
       if (k === "✔") { if (!typed) return; if (Number(typed) === q.a) right(q); else { $("feedback").textContent = "Not yet. " + q.why + " Try again!"; typed = ""; } }
-      else typed = k === "⌫" ? typed.slice(0, -1) : (typed + k).slice(0, 3);
+      else typed = k === "⌫" ? typed.slice(0, -1) : (typed + k).slice(0, 7);
       out.textContent = typed || "_";
     }, k === "✔" ? "go" : k === "⌫" ? "alt" : "")));
     box.append(out, pad);

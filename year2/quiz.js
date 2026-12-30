@@ -1,10 +1,6 @@
 // Question picking and answering, shared by the Weekly Quest and the adventures.
 const SECTIONS = [["maths","🔢 Number"],["spell","🔤 Spelling"],["english","📖 Reading and writing"],["explore","🌍 Explorer"]];
 const LEVELS = ["🌱 Explorer (easier)","⭐ Adventurer","🏆 Champion (harder)"];
-const Store = {
-  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
-};
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]];} return a; };
 function questions(week, k) {
   const seen = Store.get("seen", []), out = [];

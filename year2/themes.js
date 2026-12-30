@@ -329,7 +329,9 @@ const THEMES = [
   ],
   "goal": "Finish all four to send off the sleigh.",
   "finale": "Ho ho ho! The sleigh is away!"
- }
+ },
+ {"id":"football","name":"⚽ Football Cup","seasonal":false,"bg":"#0d3b1e","land":"#2e8b3a","places":[["Penalty Spot","🥅"],["Changing Room","👕"],["Commentary Box","🎙️"],["Trophy Cabinet","🗄️"]],"parts":["👟","👕","⚽","🏆"],"goal":"Finish all four places to lift the cup.","finale":"GOAL! You've won the cup!"},
+ {"id":"space","name":"🚀 Space Mission","seasonal":false,"bg":"#0b0b2e","land":"#3b3b7a","places":[["Launch Pad","🚀"],["Star Library","🌟"],["Moon Base","🌕"],["Planet Lab","🪐"]],"parts":["🛰️","👨‍🚀","🛸","🚀"],"goal":"Finish all four places to launch the mission.","finale":"3, 2, 1… lift off!"}
 ];
 // Picks a theme to suit today's date; players can change it.
 function seasonNow() {

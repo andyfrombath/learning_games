@@ -3,18 +3,36 @@
 <title>Creature Album</title>
 <style>body{font-family:system-ui,sans-serif;background:#101a3c;color:#fff;margin:0 auto;max-width:720px;padding:16px}a{color:#9fd4ff}h1,h2{color:#ffc531}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}.c{background:#fff;color:#16213f;border-radius:14px;padding:8px;text-align:center;font-size:.8rem;min-height:84px}.c b{display:block;font-size:2.4rem}
-.rare .c.have{background:#cfe8ff;box-shadow:0 0 12px #59c8ff}.legend .c.have{background:#ffe38a;box-shadow:0 0 16px #ffc531}.c:not(.have){background:#2a3560;color:#8b96c4}</style></head><body>
+.rare .c.have{background:#cfe8ff;box-shadow:0 0 12px #59c8ff}.legend .c.have{background:#ffe38a;box-shadow:0 0 16px #ffc531}.c:not(.have){background:#2a3560;color:#8b96c4}button.c{border:0;font:inherit;font-size:.8rem;cursor:pointer;width:100%}
+dialog{border:0;border-radius:22px;padding:16px;width:min(92vw,420px);color:#16213f;text-align:center;box-shadow:0 0 30px #000a}
+dialog::backdrop{background:#0a1030cc}
+dialog.rare{background:#dcefff}dialog.legend{background:#ffedb0}
+dialog h2{color:#16213f;margin:.2em 0}
+.pic{background:#fff;border-radius:18px;padding:8px;font-size:9rem;line-height:1.25}.pic img{width:100%!important;height:auto!important;max-height:46vh}
+.stat{display:grid;grid-template-columns:8.5em 1fr 2.5em;gap:8px;align-items:center;text-align:left;margin:5px 0;font-weight:600}
+.bar{height:10px;border-radius:6px;background:#0002;overflow:hidden}.bar i{display:block;height:100%;background:#1f7a55}
+dialog button{font:600 1rem system-ui;border:0;border-radius:12px;padding:10px 24px;background:#16213f;color:#fff;margin-top:10px;cursor:pointer}</style></head><body>
 <p><a href="adventure.html">⬅ Adventures</a> · <a href="weekly.html">Weekly Quest</a></p>
-<h1>📔 Creature Album</h1><p id="next"></p><div id="a"></div>
-<script src="weeks.js"></script><script src="quiz.js"></script>
+<h1>📔 Creature Album</h1><p id="next"></p><div id="a"></div><dialog id="card"></dialog>
+<script src="../players.js"></script><script src="weeks.js"></script><script src="../year5/weeks5.js"></script><script src="quiz.js"></script><script src="cards.js"></script>
 <script>
 const have = Store.get("album", []), n = have.length;
+function openCard(c, tier) {
+  const i = c.indexOf(" "), kind = c.slice(i+1), [s1,s2,s3,s4,s5,pet,snack,move] = CARDS[kind], box = document.getElementById("card");
+  box.className = tier;
+  box.innerHTML = `<h2>${pet} the ${kind}</h2><p>${tier === "legend" ? "🌟 Legendary" : tier === "rare" ? "💎 Rare" : "Creature"} card</p>
+    <div class="pic">${creatureArt(c, 320, c.slice(0,i))}</div>
+    ${[s1,s2,s3,s4,s5].map((v,k)=>`<div class="stat"><span>${STAT_NAMES[k]}</span><span class="bar"><i style="width:${v}%"></i></span><b>${v}</b></div>`).join("")}
+    <p>🍽️ Favourite snack: <b>${snack}</b><br>🎯 Special move: <b>${move}</b></p><form method="dialog"><button>Close</button></form>`;
+  box.showModal(); box.scrollTop = 0;
+}
 const to = t => { let k = 1; while (TIER(n+k) !== t) k++; return k; };
 document.getElementById("next").textContent = `${n} found. Next rare creature in ${to("rare")}, next legendary in ${to("legend")}.`;
 for (const [t,title] of [["common","Creatures"],["rare","Rare"],["legend","Legendary"]]) {
   const s = document.createElement("section"); s.className = t; s.innerHTML = `<h2>${title}</h2><div class="g"></div>`;
   for (const c of CREATURES[t]) {
-    const d = document.createElement("div"), got = have.includes(c), i = c.indexOf(" "); d.className = "c" + (got ? " have" : "");
+    const got = have.includes(c), d = document.createElement(got ? "button" : "div"), i = c.indexOf(" "); d.className = "c" + (got ? " have" : "");
+    if (got) { d.type = "button"; d.onclick = () => openCard(c, t); }
     d.innerHTML = got ? `${creatureArt(c, 84, `<b>${c.slice(0,i)}</b>`)}${c.slice(i+1)}` : "<b>❔</b>Not found yet"; s.lastChild.appendChild(d);
   }
   document.getElementById("a").appendChild(s);

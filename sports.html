@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Sports Star Academy</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0f4c5c;color:#fff;margin:0 auto;max-width:720px;padding:16px 16px 80px}
+a{color:#fff}h1{color:#ffd75a;margin:.3em 0;text-shadow:0 2px 8px #000}
+button{font:inherit;border-radius:14px;border:0;padding:12px 18px;cursor:pointer}
+#map{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sport{background:#fff;color:#16213f;font-weight:700;min-height:140px}.sport span{display:block;font-size:2.8rem}.sport small{display:block;font-weight:400;margin-top:4px}
+#msg,#tally{background:#0007;border-radius:12px;padding:10px 14px}
+#play{background:#000a;border-radius:18px;padding:16px;text-align:center}
+.qt{font-size:1.4rem;white-space:pre-line}
+.opt{display:block;width:100%;margin:8px 0;font-size:1.2rem;background:#fff;color:#16213f}.opt.yes{background:#7ee081}.opt.no{background:#ffb3a7}
+input{font:inherit;font-size:1.4rem;width:8em;text-align:center;margin:6px;border-radius:12px;border:0;padding:10px}.ans>button:not(.opt){margin:6px}.gold{background:#ffc531;color:#16213f;font-weight:700}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(images/sports-park.webp) center/cover}
+.sport img{display:block;width:130px;height:130px;margin:0 auto;object-fit:contain}
+#top{background:#0f4c5cee;border-radius:14px;padding:2px 14px;margin:10px 0}
+</style></head><body>
+<p><a href="index.html">⬅ All games</a></p>
+<div id="top"><h1>🏅 Sports Star Academy</h1></div>
+<p id="tally"></p>
+<div id="home"><div id="map"></div><p id="msg" aria-live="polite"></p></div>
+<div id="play" hidden><p id="count"></p><div id="box"></div><button id="next" class="gold" hidden>Next ➡</button> <button id="back">Back</button></div>
+<script src="players.js"></script><script src="year2/weeks.js"></script><script src="year5/weeks5.js"></script><script src="fx.js"></script><script src="year2/quiz.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+LV = PLAYER.level;
+// [name, icon, what is counted, verb, facts]
+const SPORTS = {
+  gymnastics:["Gymnastics","🤸","cartwheels","does",[["Which piece of kit is a narrow bar for balancing on?","the beam","the vault","the rings"],["In which jump are your legs wide apart?","a straddle jump","a pencil jump","a tuck jump"],["In which jump do you bring your knees up to your chest?","a tuck jump","a star jump","a pencil jump"],["Which might a rhythmic gymnast use?","a ribbon","a racket","a bat"]]],
+  running:["Running","🏃","laps","runs",[["Which race is the longest?","a marathon","the 100 metres","the 400 metres"],["What do runners pass on in a relay race?","a baton","a ball","a bib"],["How long is one lap of a full-size athletics track?","400 metres","40 metres","4000 metres"],["What should you do before a sprint?","warm up","sit very still","eat a big meal"]]],
+  cycling:["Cycling","🚴","miles","cycles",[["What should you wear on your head when cycling?","a helmet","a sun hat","headphones"],["Which part do you push with your feet?","the pedals","the saddle","the handlebars"],["Which part of a bike makes it stop?","the brakes","the bell","the chain"],["Which is a famous cycle race?","the Tour de France","Wimbledon","the Grand National"]]],
+  netball:["Netball","🏀","passes","makes",[["How many players from one netball team are on court?","7","5","11"],["Which two positions can score goals?","Goal Shooter and Goal Attack","Centre and Wing Defence","Goal Keeper and Goal Defence"],["How long may a netball player hold the ball?","3 seconds","10 seconds","as long as they like"],["What must you not do while holding the netball?","run with it","look around","pass it"]]],
+  swimming:["Swimming","🏊","lengths","swims",[["Which stroke is swum on your back?","backstroke","breaststroke","butterfly"],["Which stroke has a kick like a frog's?","breaststroke","front crawl","backstroke"],["Which stroke swings both arms over the water together?","butterfly","breaststroke","front crawl"],["How long is an Olympic swimming pool?","50 metres","15 metres","500 metres"]]],
+  football:["Football","⚽","goals","scores",[["How many players does each team have in an adult match?","11","7","15"],["Who is allowed to handle the ball in their own penalty area?","the goalkeeper","the striker","the captain"],["How do you restart when the ball goes over the side line?","a throw-in","a corner","a penalty"],["How long is a normal adult match, without extra time?","90 minutes","60 minutes","30 minutes"]]]
+};
+// Extra sport facts: EASY suits Year 2, HARD suits Year 5.
+const EASY = {"gymnastics": [["What do gymnasts land on to stay safe?", "a soft mat", "a hard road", "a pile of sand"], ["In which balance are you upside down on your hands?", "a handstand", "a bridge", "an arabesque"], ["What do many gymnasts wear to train?", "a leotard", "a raincoat", "a duffel coat"], ["Which roll goes head over heels, towards the front?", "a forward roll", "a sausage roll", "a log roll"]], "running": [["Which shoes are best for running?", "trainers", "slippers", "wellies"], ["Where does a race end?", "at the finish line", "at the start line", "in the car park"], ["What should you drink after a run?", "water", "gravy", "nothing at all"], ["Which race has barriers to jump over?", "hurdles", "relay", "marathon"]], "cycling": [["How many wheels does a bicycle have?", "2", "3", "4"], ["What do you hold to steer a bike?", "the handlebars", "the pedals", "the saddle"], ["What do you sit on?", "the saddle", "the chain", "the bell"], ["What helps other people see you in the dark?", "lights", "a water bottle", "a lock"]], "netball": [["What do you try to throw the ball through?", "a hoop", "a window", "a tunnel"], ["How many teams play in a netball match?", "2", "4", "7"], ["What do players wear to show their position?", "a bib", "a hat", "a cape"], ["After catching the ball, what should you do?", "pass or shoot", "kick it", "run away with it"]], "swimming": [["What helps you see under water?", "goggles", "gloves", "a scarf"], ["Who watches the pool to keep swimmers safe?", "a lifeguard", "a referee", "a chef"], ["What should you do at the side of a pool?", "walk, not run", "run fast", "push your friends"], ["What holds you up while you practise kicking?", "a float", "a brick", "a towel"]], "football": [["Which part of your body do you mostly use?", "your feet", "your hands", "your ears"], ["What card means a player is sent off?", "a red card", "a green card", "a birthday card"], ["What is it called when the ball goes into the net?", "a goal", "a try", "a basket"], ["Who blows the whistle?", "the referee", "the goalkeeper", "the crowd"]]};
+const HARD = {"gymnastics": [["Which apparatus has two rails at different heights?", "the uneven bars", "the parallel bars", "the beam"], ["What does it mean to 'stick' a landing?", "to land without moving your feet", "to land sitting down", "to take an extra hop"], ["What do gymnasts put on their hands to improve grip?", "chalk", "butter", "sand"], ["Which apparatus has two handles on top?", "the pommel horse", "the vault", "the floor"], ["Which women's event is performed to music?", "the floor exercise", "the vault", "the uneven bars"], ["Which quality lets a gymnast do the splits?", "flexibility", "friction", "gravity"], ["In which event do gymnasts run, spring off a table and fly?", "the vault", "the rings", "the beam"], ["Which force brings a gymnast back down after a leap?", "gravity", "magnetism", "upthrust"]], "running": [["About how long is a marathon?", "42 kilometres", "10 kilometres", "100 kilometres"], ["How many runners are in a 4 × 100 metres relay team?", "4", "100", "8"], ["How many laps of a 400 metre track make 1600 metres?", "4", "3", "16"], ["Which race includes barriers and a water jump?", "the steeplechase", "the sprint", "the relay"], ["Why does your heart beat faster when you run?", "to get more oxygen to your muscles", "to cool your shoes", "to slow you down"], ["What does pacing yourself mean?", "running at a speed you can keep up", "sprinting from start to finish", "only running backwards"], ["Which of these is a sprint?", "200 metres", "5000 metres", "a marathon"], ["Which force stops your trainers slipping?", "friction", "upthrust", "magnetism"]], "cycling": [["What is an indoor track with steep banked sides called?", "a velodrome", "a stadium pitch", "a lido"], ["What colour jersey does the Tour de France leader wear?", "yellow", "purple", "black"], ["What do low gears help you do?", "climb hills", "stop suddenly", "ring the bell"], ["Why do racers ride close behind each other?", "to meet less air resistance", "to see less of the road", "to make gravity weaker"], ["What should you do before turning left on a road?", "look behind and signal with your left arm", "close your eyes", "speed up without looking"], ["Which part carries power from the pedals to the back wheel?", "the chain", "the brake cable", "the saddle"], ["Which force do brakes use to slow a bike?", "friction", "upthrust", "magnetism"], ["Which cycle sport uses small bikes on a track with jumps?", "BMX", "road time trial", "team pursuit"]], "netball": [["Which position can go in every third, but not the goal circles?", "Centre", "Goal Keeper", "Goal Shooter"], ["How does play restart after a goal is scored?", "with a centre pass", "with a throw-in", "with a jump ball"], ["How long is each quarter in an international match?", "15 minutes", "45 minutes", "3 minutes"], ["How far away must a defender be from the thrower's landing foot?", "0.9 metres", "3 metres", "they can touch"], ["Where must a shot at goal be taken from?", "inside the goal circle", "the centre circle", "anywhere on court"], ["Which rule is broken by taking steps with the ball?", "footwork", "offside", "handball"], ["How many thirds is a netball court split into?", "3", "2", "4"], ["Which position marks the opposing Goal Shooter?", "Goal Keeper", "Wing Attack", "Goal Attack"]], "swimming": [["Which stroke is usually the fastest?", "front crawl", "breaststroke", "backstroke"], ["Which stroke comes first in an individual medley?", "butterfly", "backstroke", "front crawl"], ["Which stroke starts a medley relay?", "backstroke", "butterfly", "breaststroke"], ["What is the flip turn at the end of a length called?", "a tumble turn", "a tuck jump", "a U-turn"], ["Which force helps you float?", "upthrust", "friction", "magnetism"], ["Why do swimmers keep their bodies streamlined?", "to reduce water resistance", "to make more splash", "to sink faster"], ["How many metres is 4 lengths of a 25 metre pool?", "100", "29", "254"], ["Which organs take in the oxygen when you breathe?", "the lungs", "the kidneys", "the bones"]], "football": [["What is the England women's team nicknamed?", "the Lionesses", "the Red Roses", "the Vixens"], ["What does a yellow card mean?", "a warning", "a goal", "half time"], ["What is awarded for a foul by a defender in their own penalty area?", "a penalty kick", "a throw-in", "a goal kick"], ["How long is each half in a normal adult match?", "45 minutes", "30 minutes", "60 minutes"], ["What is given when a defender puts the ball over their own goal line, wide of the goal?", "a corner", "a goal kick", "a throw-in"], ["Which rule stops attackers goal-hanging behind the defence?", "offside", "footwork", "handball"], ["How often is the men's World Cup held?", "every 4 years", "every year", "every 10 years"], ["What happens after a player gets two yellow cards in one match?", "they are sent off", "they get a penalty", "nothing at all"]]};
+function fact(id) {
+  const easy = [...SPORTS[id][4], ...EASY[id]];
+  const pool = PLAYER.year === 2 ? (LV === 2 ? [...easy, ...HARD[id]] : easy) : (LV === 0 ? [...HARD[id], ...easy] : HARD[id]);
+  return shuffle(pool)[0];
+}
+function maths(id) {
+  const [, , thing, verb] = SPORTS[id], l = (a,b,c) => [a,b,c][LV];
+  const q = (text, n, step = 1) => mc(text, n, n + step, n - step > 0 ? n - step : n + 2 * step);
+  const two = PLAYER.year === 2 ? [
+    () => { const a = R(l(5,21,35),l(12,48,64)), b = R(l(2,11,17),l(8,28,29)); return q(`A star ${verb} ${a} ${thing} on Monday and ${b} on Tuesday.\nHow many ${thing} is that?`, a+b, 10); },
+    () => { const a = R(l(12,35,61),l(20,79,99)), b = R(l(2,11,24),l(9,29,58)); return q(`The goal is ${a} ${thing}. So far you have ${b}.\nHow many more ${thing}?`, a-b, 10); },
+    () => { const t = P(l([2,10],[2,5,10],[3,4,5])), n = R(2,l(5,10,12)); return q(`A star ${verb} ${t} ${thing} every day.\nHow many ${thing} in ${n} days?`, n*t, t); },
+    () => { const t = P(l([2],[2,5,10],[3,4,5])), n = R(2,l(6,10,12)); return q(`${n*t} ${thing} are shared equally between ${t} friends.\nHow many ${thing} each?`, n); }
+  ] : [
+    () => { const a = R(l(12,115,235),l(48,475,985)), d = R(l(3,12,23),l(9,28,46)); return q(`A club manages ${a} ${thing} each week.\nHow many ${thing} in ${d} weeks?`, a*d, a); },
+    () => { const d = R(l(3,4,7),l(6,9,12)), n = R(l(12,45,135),l(36,125,375)); return q(`${n*d} ${thing} are shared equally over ${d} days.\nHow many ${thing} each day?`, n, 10); },
+    () => { const pc = P(l([50,10],[10,20,25,75],[15,35,45,65])), n = R(l(2,4,8),l(8,20,40))*20; return q(`A team aims for ${n} ${thing} and reaches ${pc}% of the target.\nHow many ${thing} is that?`, n*pc/100, 5); },
+    () => { const h = R(9,16), m = P(l([0,30],[15,20,40,45],[35,48,52,57])), d = R(l(2,5,9),l(5,11,17))*l(15,10,7), t = h*60+m+d, f = x => `${Math.floor(x/60)}:${String(x%60).padStart(2,"0")}`;
+      return mc(`Training starts at ${f(h*60+m)} and lasts ${d} minutes.\nWhat time does it finish?`, f(t), f(t+10), f(t-15)); }
+  ];
+  return P(two)();
+}
+function session(id) {
+  const any = k => shuffle(WEEKS.flatMap(w => w[k]))[0];
+  return [["maths", maths(id)], ["explore", fact(id)], ["spell", any("spell")], ["maths", maths(id)], ["english", any("english")]];
+}
+const medal = n => n >= 5 ? "🥇 Gold" : n >= 3 ? "🥈 Silver" : n >= 1 ? "🥉 Bronze" : "No medal yet";
+const need = n => n >= 5 ? "" : n >= 3 ? `${5-n} to gold` : n >= 1 ? `${3-n} to silver` : "1 to bronze";
+let run;
+function home() {
+  const won = Store.get("sports", {});
+  $("play").hidden = true; $("home").hidden = false; $("map").innerHTML = "";
+  for (const [id,[name,icon]] of Object.entries(SPORTS)) {
+    const n = won[id] || 0, b = document.createElement("button"); b.className = "sport";
+    b.innerHTML = `<img src="images/sport-${id}.webp" alt="">${icon} ${name}<small>${medal(n)}${need(n) ? " · " + need(n) : ""}</small>`; b.onclick = () => start(id); $("map").appendChild(b);
+  }
+  const golds = Object.keys(SPORTS).filter(k => (won[k]||0) >= 5).length, any = Object.keys(SPORTS).filter(k => won[k]).length;
+  $("tally").textContent = golds === 6 ? "🏆 All-round champion! Six golds!" : `Medals in ${any} of 6 sports. Gold in ${golds}.`;
+}
+function start(id) { run = {id, list:session(id), i:0}; $("msg").textContent = ""; $("home").hidden = true; $("play").hidden = false; show(); }
+function show() {
+  const [section, q] = run.list[run.i];
+  $("count").textContent = `${SPORTS[run.id][1]} Training: ${run.i+1} of 5`; $("next").hidden = true;
+  ask($("box"), q, section, () => { $("next").hidden = false; });
+}
+$("next").onclick = () => {
+  if (++run.i < 5) return show();
+  const won = Store.get("sports", {}), before = medal(won[run.id] || 0); won[run.id] = (won[run.id] || 0) + 1; Store.set("sports", won);
+  home(); FX.win();
+  const now = medal(won[run.id]);
+  $("msg").textContent = now !== before ? `🎉 You won a ${now} medal in ${SPORTS[run.id][0].toLowerCase()}!` : "🎉 Great training session!";
+};
+$("back").onclick = home;
+home();
+</script></body></html>
