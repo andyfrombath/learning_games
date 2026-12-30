@@ -3,6 +3,7 @@
 <title>Adventures</title>
 <style>
 body{font-family:system-ui,sans-serif;background:var(--bg,#101a3c);color:#fff;margin:0 auto;max-width:720px;padding:16px 16px 80px;transition:background .3s}
+body[data-theme=island]::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0a103066,#0a103066),url(../images/space-island.webp) center/cover}
 h1{color:#ffd75a;font-size:1.6rem;margin:.2em 0}a{color:#fff}
 select,button,input{font:inherit;border-radius:12px;border:0;padding:11px}
 .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.picks select{width:100%}
@@ -44,7 +45,7 @@ function home() {
   const list = THEMES.filter(t => seasonal || !t.seasonal);
   theme = list.find(t=>t.id===Store.get("theme", seasonNow())) || list[0];
   $("theme").innerHTML = ""; list.forEach(t=>$("theme").add(new Option(t.name,t.id))); $("theme").value = theme.id;
-  document.body.style.setProperty("--bg", theme.bg); document.body.style.setProperty("--land", theme.land);
+  document.body.dataset.theme = theme.id; document.body.style.setProperty("--bg", theme.bg); document.body.style.setProperty("--land", theme.land);
   $("title").textContent = theme.name;
   $("about").textContent = `ℹ️ ${week.id[0]==="p" ? "Curriculum preview" : "Practising"}: ${week.term.replace(" (preview)","")}, ${week.label}`;
   $("skills").innerHTML = week.skills.map(s=>`<li>${s}</li>`).join("");

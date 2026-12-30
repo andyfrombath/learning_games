@@ -58,6 +58,9 @@ const CREATURES = {
   rare: ["🦚 Jewel peacock","🦈 Silver shark","🦅 Sky eagle","🐅 Golden tiger","🦉 Moon owl","🦭 Frost seal"],
   legend: ["🐉 Fire dragon","🦄 Star unicorn","🦖 Mighty T-rex"]
 };
+// Creatures with their own picture; the rest show their emoji.
+const ART = {"🐉 Fire dragon":"fire-dragon","🦄 Star unicorn":"star-unicorn","🦖 Mighty T-rex":"mighty-t-rex","🦚 Jewel peacock":"jewel-peacock","🦈 Silver shark":"silver-shark","🦅 Sky eagle":"sky-eagle","🐅 Golden tiger":"golden-tiger","🦉 Moon owl":"moon-owl","🦭 Frost seal":"frost-seal"};
+const creatureArt = (c, px, otherwise) => ART[c] ? `<img src="../images/${ART[c]}.webp" alt="" style="width:${px}px;height:${px}px;object-fit:contain;display:block;margin:0 auto">` : otherwise;
 const TIER = n => n % 10 === 0 ? "legend" : n % 5 === 0 ? "rare" : "common";
 function mysteryCreature() {
   const have = Store.get("album", []), held = Store.get("mystery", null);
@@ -76,7 +79,7 @@ function awardCreature() {
 function drawMystery(box, creature, done) {
   const icon = (creature || "❓").split(" ")[0];
   box.innerHTML = `<div style="position:relative;width:170px;height:170px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden">
-    <div style="font-size:120px;line-height:170px;text-align:center">${icon}</div></div>`;
+    <div style="font-size:120px;line-height:170px;text-align:center">${creatureArt(creature, 170, icon)}</div></div>`;
   SECTIONS.forEach(([k], n) => {
     if (done.includes(k)) return;
     const t = document.createElement("div");

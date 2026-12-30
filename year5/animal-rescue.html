@@ -18,7 +18,7 @@ button.soft{background:var(--leaf2);color:var(--ink)}button.sun{background:var(-
 button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid var(--berry)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 3px 10px #0000001a}
-.face{font-size:54px;line-height:1.2}
+.face{font-size:54px;line-height:1.2}.face img{display:block;width:150px;height:150px;border-radius:16px}
 .hearts{color:var(--berry);font-size:22px;letter-spacing:2px}
 .things{min-height:30px;font-size:24px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -166,7 +166,7 @@ function home(){
   const grid=el("div",{className:"grid"});
   state.animals.forEach((p,i)=>{
     const a=info(p.id),card=el("div",{className:"card"});
-    card.append(el("div",{className:"face",textContent:a.icon}),el("b",{textContent:`${p.name} the ${a.kind}`}),
+    card.append(face(a),el("b",{textContent:`${p.name} the ${a.kind}`}),
       el("div",{className:"hearts",textContent:"♥".repeat(p.hearts)+"♡".repeat(5-p.hearts),title:"Health"}),
       el("div",{className:"things",textContent:p.items.map(k=>ITEMS[k][0]).join(" ")}),
       el("small",{textContent:`Loves: ${ITEMS[a.fav][1].toLowerCase()}. ${a.fact}`}));
@@ -182,12 +182,14 @@ function home(){
   if(state.animals.length>=3){h.append(el("p",{textContent:"The centre is full. Get an animal healthy and release it to make room."}));return}
   const waiting=ANIMALS.filter(a=>!state.animals.some(p=>p.id===a.id));
   const start=state.released%waiting.length,calls=el("div",{className:"grid"});
-  [0,1,2].map(n=>waiting[(start+n)%waiting.length]).forEach(a=>calls.append(el("div",{className:"card"},el("div",{className:"face",textContent:a.icon}),el("p",{textContent:`${/^[aeiou]/.test(a.kind)?"An":"A"} ${a.kind} ${a.story}`}),el("button",{textContent:"Rescue",onclick:()=>rescue(a.id)}))));
+  [0,1,2].map(n=>waiting[(start+n)%waiting.length]).forEach(a=>calls.append(el("div",{className:"card"},face(a),el("p",{textContent:`${/^[aeiou]/.test(a.kind)?"An":"A"} ${a.kind} ${a.story}`}),el("button",{textContent:"Rescue",onclick:()=>rescue(a.id)}))));
   h.append(calls);
 }
 function release(i){const p=state.animals.splice(i,1)[0],a=info(p.id);state.released++;state.coins+=50;save();FX.win();
   panel("🎉 "+p.name+" is ready!",`${a.icon}\n${p.name} the ${a.kind} is fit and happy, thanks to you.\n+50 coins`)}
-function panel(title,text){run=null;$("home").hidden=true;$("play").hidden=false;$("progress").textContent=title;$("q").textContent=text;$("answers").replaceChildren();$("feedback").textContent="";$("hint").hidden=$("say").hidden=$("next").hidden=true;$("coins").textContent=state.coins;$("released").textContent=state.released}
+const face=a=>el("div",{className:"face"},el("img",{src:`../images/animal-${a.id}.webp`,alt:a.kind}));
+function panel(title,text){run=null;$("home").hidden=true;$("play").hidden=false;$("progress").textContent=title;$("q").textContent=text;$("answers").replaceChildren();$("feedback").textContent="";$("hint").hidden=$("say").hidden=$("next").hidden=true;$("coins").textContent=state.coins;$("released").textContent=state.released;
+  const [first,...rest]=text.split("\n"),a=ANIMALS.find(x=>x.icon===first);if(a)$("q").replaceChildren(face(a),rest.join("\n"))}
 function rescue(id){const n="your new "+info(id).kind;
   begin([maths(n),english(),maths(n),topic(),maths(n)],"Rescue",()=>{
     panel("Rescued! 🎉",`${info(id).icon}\nWhat will you call your new ${info(id).kind}?`);

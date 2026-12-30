@@ -15,7 +15,7 @@ for (const [t,title] of [["common","Creatures"],["rare","Rare"],["legend","Legen
   const s = document.createElement("section"); s.className = t; s.innerHTML = `<h2>${title}</h2><div class="g"></div>`;
   for (const c of CREATURES[t]) {
     const d = document.createElement("div"), got = have.includes(c), i = c.indexOf(" "); d.className = "c" + (got ? " have" : "");
-    d.innerHTML = got ? `<b>${c.slice(0,i)}</b>${c.slice(i+1)}` : "<b>❔</b>Not found yet"; s.lastChild.appendChild(d);
+    d.innerHTML = got ? `${creatureArt(c, 84, `<b>${c.slice(0,i)}</b>`)}${c.slice(i+1)}` : "<b>❔</b>Not found yet"; s.lastChild.appendChild(d);
   }
   document.getElementById("a").appendChild(s);
 }
