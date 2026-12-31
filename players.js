@@ -4,9 +4,30 @@ const PL = (() => {
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   const root = document.currentScript.src.replace(/players\.js.*$/, "");
   let list = read("lg-players", []);
+  const KEYS = ["album","adventures","won","mystery","seen","theme","week","seasonal","sports","log","weekly-quest","penguin-island","animal-rescue","pad"];
+  // Tidy up repeated copies of one player (an early bug saved a player once for every tap on "Let's play").
+  const ids = new Set(), tidy = list.filter(p => p && !ids.has(p.id) && ids.add(p.id));
+  if (tidy.length !== list.length) {
+    list = tidy; write("lg-players", list);
+    // the same bug could move the first player away from progress saved earlier: bring it back
+    if (!list.some(p => p.prefix === "")) {
+      const p = list[0];
+      for (const k of KEYS) {
+        const old = read(k, null), now = read(p.prefix + k, null);
+        if (old === null) continue;
+        if (now === null) write(p.prefix + k, old);
+        else if (k === "album") write(p.prefix + k, [...new Set([...old, ...now])]);
+      }
+    }
+  }
+  function remove(id) {
+    const p = list.find(x => x.id === id); if (!p) return;
+    KEYS.forEach(k => { try { localStorage.removeItem(p.prefix + k); } catch {} });
+    list = list.filter(x => x !== p); write("lg-players", list);
+  }
   let me = list.find(p => p.id === read("lg-current", "")) || null;
   const update = changes => { if (!me) return; Object.assign(me, changes); write("lg-players", list); };
-  return { read, write, root, update, get list() { return list; }, get me() { return me; } };
+  return { read, write, root, update, remove, get list() { return list; }, get me() { return me; } };
 })();
 const PLAYER = PL.me || { id:"", name:"", avatar:"⭐", year:2, level:1, prefix:"" };
 // Each player has their own copy of every saved thing. The first player keeps what was saved before profiles.
@@ -22,7 +43,8 @@ addEventListener("DOMContentLoaded", () => {
   const style = make("style", { textContent:`
   #who{position:fixed;inset:0;z-index:2000;background:#0a1030f2;overflow:auto;padding:16px;font:18px/1.4 system-ui,sans-serif;color:#16213f}
   #who .box{background:#fff;border-radius:20px;max-width:480px;margin:0 auto;padding:18px}
-  #who h2{margin:.2em 0;color:#16213f}
+  #who h2{margin:.2em 0;color:#16213f;text-shadow:none}
+  #who button.small{font-size:15px;padding:7px 12px;margin-top:14px}
   #who button{font:600 18px system-ui,sans-serif;border:2px solid #c9d3ee;background:#fff;color:#16213f;border-radius:12px;padding:10px 14px;margin:4px;cursor:pointer}
   #who button[aria-pressed=true]{background:#ffe38a;border-color:#e0a800}
   #who button.go{background:#1f7a55;border-color:#1f7a55;color:#fff}
@@ -48,11 +70,14 @@ addEventListener("DOMContentLoaded", () => {
         return row;
       };
       const note = make("p", { role:"status" });
-      const save = make("button", { className:"go", textContent:"Let's play!" });
+      const save = make("button", { type:"button", className:"go", textContent: existing ? "Save" : "Let's play!" });
+      let saving = false;
       save.onclick = () => {
         d.name = d.name.trim();
         if (!d.name || !d.year) { note.textContent = "Type a nickname and choose a school year."; return; }
-        const list = PL.list;
+        if (saving) return; saving = true;
+        const list = PL.list, same = !existing && list.find(p => p.name.toLowerCase() === d.name.toLowerCase() && p.year === d.year);
+        if (same) return pick(same.id);
         if (existing) Object.assign(list.find(p => p.id === existing.id), d);
         else { d.id = "p" + Date.now().toString(36); d.prefix = list.length ? d.id + ":" : ""; list.push(d); }
         PL.write("lg-players", list); pick(d.id);
@@ -63,18 +88,27 @@ addEventListener("DOMContentLoaded", () => {
         make("p", { textContent:"Picture" }), group(AVATARS.map(a => [a, a]), "avatar"),
         make("p", { textContent:"School year" }), group([[2, "Year 2"], [5, "Year 5"]], "year"),
         make("p", { textContent:"Level" }), group(LEVEL_NAMES.map((n, i) => [i, n]), "level"),
-        note, save, ...(PL.list.length ? [back] : []));
+        note, save, ...(PL.list.length ? [back] : []), ...(existing ? [removeButton(existing)] : []));
     };
+    function removeButton(p) {
+      const b = make("button", { type:"button", className:"small", textContent:"🗑️ Remove this player" });
+      b.onclick = () => {
+        if (!confirm(`Remove ${p.name} and all their progress from this device?`)) return;
+        PL.remove(p.id); PL.write("lg-current", PL.list[0] ? PL.list[0].id : ""); location.reload();
+      };
+      return make("div", {}, b);
+    }
     function choose() {
       if (!PL.list.length) return form();
-      const add = make("button", { textContent:"➕ New player" }); add.onclick = () => form();
+      const add = make("button", { textContent:"➕ Add another player", className:"small" }); add.onclick = () => form();
       const rows = PL.list.map(p => {
         const b = make("button", { textContent:`${p.avatar} ${p.name} · Year ${p.year}`, ariaPressed:String(p.id === PLAYER.id) });
         b.onclick = () => pick(p.id);
         return make("div", {}, b);
       });
-      const extra = [add];
+      const extra = [];
       if (PL.me) { const edit = make("button", { textContent:"✏️ Change my details" }); edit.onclick = () => form(PL.me); const close = make("button", { textContent:"Close" }); close.onclick = () => wrap.remove(); extra.push(edit, close); }
+      extra.push(make("div", {}, add));
       box.replaceChildren(make("h2", { textContent:"Who's playing?" }), ...rows, ...extra);
     }
     choose();

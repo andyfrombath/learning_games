@@ -3,24 +3,30 @@ const SECTIONS = [["maths","🔢 Number"],["spell","🔤 Spelling"],["english","
 const LEVELS = ["🌱 Explorer (easier)","⭐ Adventurer","🏆 Champion (harder)"];
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]];} return a; };
 function questions(week, k) {
-  const seen = Store.get("seen", []), out = [];
+  const out = [];
   if (k === "maths") {
-    for (let i=0; out.length<5 && i<300; i++) { const q = GEN[week.maths[i % week.maths.length]](); if (!seen.includes(q[0]) && !out.some(o=>o[0]===q[0])) out.push(q); }
-    while (out.length<5) out.push(GEN[week.maths[0]]());
+    const seen = new Set(Store.get("seen", []));
+    for (let i=0; out.length<5 && i<600; i++) { const q = GEN[week.maths[i % week.maths.length]](); if (!seen.has(q[0]) && !out.some(o=>o[0]===q[0])) out.push(q); }
+    for (let i=0; out.length<5 && i<300; i++) { const q = GEN[week.maths[i % week.maths.length]](); if (!out.some(o=>o[0]===q[0])) out.push(q); }
+    remember(out.map(q => q[0]));
   } else {
-    const id = q => q[0] + q[1], pool = shuffle(week[k]);
-    out.push(...[...pool.filter(q=>!seen.includes(id(q))), ...pool.filter(q=>seen.includes(id(q)))].slice(0,5));
+    // up to 2 from the chosen week (new ones only), the rest from the big bank
+    const id = q => q[0] + "|" + q[1], seen = new Set(Store.get("seen", []));
+    const own = shuffle(week[k].filter(q => !seen.has(id(q)))).slice(0, 2);
+    remember(own.map(id));
+    const mine = new Set(own.map(id)), shared = [...POOL[k], ...week[k]].filter(q => !mine.has(id(q)));
+    out.push(...shuffle([...own, ...fresh(shared, 5 - own.length)]));
   }
-  Store.set("seen", [...seen, ...out.map(q => k==="maths" ? q[0] : q[0]+q[1])].slice(-60));
   return out;
 }
-const SOUND_ALIKE = ["hour","whole","write","blue","great","knee","eat","tie","whole"];
+const SOUND_ALIKE = ["hour","whole","write","blue","great","knee","eat","tie","some","here","there","where","would","who","night","right","break","steak","find","mind","told","pass","through","weight","height","ceiling","rhyme","some","rain","mr"];
 function ask(box, q, section, done) {
   const [text, right, ...wrong] = q;
   box.innerHTML = '<p class="qt"></p><div class="ans"></div><p class="fb" aria-live="polite"></p>';
   const [qt, ans, fb] = box.children; let missed = false, logged = false;
   const note = ok => { if (!logged && typeof LOG !== "undefined") { logged = true; LOG.answer(section, ok, text, right); } };
   qt.textContent = text;
+  if (section === "maths") PAD.mount(qt);
   const win = () => { note(true); FX.right(); fb.textContent = "Brilliant! ⭐"; ans.querySelectorAll("button,input").forEach(e=>e.disabled=true); done(!missed); };
   const lose = () => { note(false); missed = true; FX.wrong(); fb.textContent = "Good try. Have another go!"; };
   const choices = () => {

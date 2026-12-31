@@ -108,7 +108,7 @@ h1{font-size:26px}
 </section>
 </main>
 
-<script src="../players.js"></script><script src="../log.js"></script><script src="weeks.js"></script><script src="../year5/weeks5.js"></script>
+<script src="../players.js"></script><script src="../bank.js"></script><script src="../pad.js"></script><script src="../log.js"></script><script src="weeks.js"></script><script src="../year5/weeks5.js"></script>
 <script src="../fx.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -128,7 +128,7 @@ const o = (sentence, why) => ({type:"order", q:"Tap the words to build the sente
 const PARTS = {words:"feet", story:"body", maths:"computer tummy", shapes:"flippers", nature:"head", space:"jetpack"};
 const BANK = {
   words: [
-    ...[["children","childen","chilldren"],["clothes","cloths","clowes"],["money","munny","monny"],["whole","hoal","wole"],["hour","howr","houer"],["sugar","shugar","suger"],["great","grate","graet"],["half","harf","haf"],["busy","bizzy","buzy"],["move","moove","muve"],["only","onley","olny"],["pretty","pritty","prety"]]
+    ...[["children","childen","chilldren"],["clothes","cloes","clowes"],["money","munny","monny"],["whole","hoal","wole"],["hour","howr","houer"],["sugar","shugar","suger"],["great","grait","graet"],["half","harf","haf"],["busy","bizzy","buzy"],["move","moove","muve"],["only","onley","olny"],["pretty","pritty","prety"]]
       .map(([r, ...w]) => ({...c("Which word is spelt the right way?", r, w, "The word is " + r + "."), say:"Find the word " + r})),
     c("hop + ing makes...", "hopping", ["hoping", "hopeing"], "Double the p."),
     c("One baby, two...", "babies", ["babys", "babyes"], "Change y to i and add es."),
@@ -205,6 +205,7 @@ if (PLAYER.year === 5) {
     space: WEEKS5[3].explore.map(word)
   });
 }
+const SPACE = /planet|Sun|Moon|Earth|space|galaxy|star|orbit|telescope|season|gravity/i;
 const KEY = PK("penguin-island");
 let state = {stars:0, parts:[], launches:0, logDay:"", name:""};
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
@@ -266,8 +267,16 @@ function start(place) {
   const asQ = e => ({...c(String(e.q), String(e.right), e.wrong.map(String), String(e.why || "")), school:true});
   if (place === "school") { run = {place, qs:shuffle(newest()).slice(0, 8).map(asQ), added:newest()[0].added, i:0}; show("quest"); return ask(); }
   let qs;
-  if (place === "maths") qs = [mathsQ(), mathsQ(), mathsQ(), mathsQ(), mathsQ()];
-  else qs = shuffle(BANK[place]).slice(0, 5);
+  if (place === "maths") { const seen = new Set(Store.get("seen", [])); qs = []; for (let i = 0; qs.length < 5 && i < 400; i++) { const q = mathsQ(); if (!seen.has(q.q) && !qs.some(x => x.q === q.q)) qs.push(q); } while (qs.length < 5) qs.push(mathsQ()); remember(qs.map(q => q.q)); }
+  else {
+    const asChoice = ([q, r, ...w]) => c(q, r, w, "The answer is " + r + ".");
+    let list = BANK[place];
+    if (place === "words") list = [...list, ...POOL.spell.map(([, r, ...w]) => c("Which word is spelt the right way?", r, w, "The word is " + r + "."))];
+    if (place === "story") list = [...list, ...POOL.english.map(asChoice)];
+    if (place === "nature" || place === "space") list = [...list, ...POOL.explore.filter(q => SPACE.test(q[0]) === (place === "space")).map(asChoice)];
+    if (place === "shapes") { const made = []; for (let i = 0; i < 60; i++) { const q = asChoice(GEN[PLAYER.year === 5 ? ["y5area","y5angle"][i % 2] : ["shape2d","shape3d"][i % 2]]()); made.push(q); } list = [...list, ...made]; }
+    qs = fresh(list, 5, q => q.q + "|" + (q.a || q.o[0]));
+  }
   // newest school questions go in first
   const school = shuffle(extra.filter(e => e.place === place)).slice(0, 3)
     .map(e => ({...c(String(e.q), String(e.right), e.wrong.map(String), String(e.why || "")), school:true}));
@@ -280,6 +289,8 @@ function ask() {
   $("progress").textContent = `Question ${run.i + 1} of ${run.qs.length}` + (q.school ? " · from school ✨" : "");
   $("q").textContent = q.q; $("feedback").textContent = ""; $("next").hidden = true; $("next").textContent = "Next ➜";
   const box = $("answers"); box.replaceChildren();
+  document.querySelector("#quest .pad-wrap")?.remove();
+  if (run.place === "maths" || run.place === "shapes") PAD.mount($("q"));
   const button = (text, fn, cls) => { const b = document.createElement("button"); b.textContent = text; if (cls) b.className = cls; b.onclick = fn; return b; };
   if (q.type === "choice") {
     FX.place(PLAYER.level === 0 && q.o.length > 2 ? [q.o[0], ...shuffle(q.o.slice(1)).slice(0, q.o.length - 2)] : q.o).forEach(v => box.append(button(v, ev => {

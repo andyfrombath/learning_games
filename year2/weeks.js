@@ -47,7 +47,7 @@ const WEEKS = [
  {id:"t1w4", term:"Term 1", label:"Week 4", theme:"Counting in steps and habitats", icon:"🦭", prize:"Splashy seal",
   skills:["Counting in 2s, 3s, 5s and 10s","Estimating on a number line","Sounds: ay, ir, oy, ou, ie, ue, ea","How penguins are adapted","Living, dead or never alive","What a habitat provides"],
   maths:["count","line","place"],
-  spell:[SPELL("play","plai","pley"),SPELL("bird","brid","burd"),SPELL("toy","toi","touy"),SPELL("cloud","clowd","cloed"),SPELL("blue","bloo","bleu"),SPELL("beach","beache","beche"),SPELL("tie","tigh","tye"),SPELL("girl","gril","gurl")],
+  spell:[SPELL("play","plai","pley"),SPELL("bird","brid","burd"),SPELL("toy","toi","touy"),SPELL("cloud","clowd","cloed"),SPELL("blue","bloo","bluw"),SPELL("beach","beache","beche"),SPELL("tie","tigh","tiy"),SPELL("girl","gril","gurl")],
   english:PUNCT,
   explore:[["A wooden chair is...","dead","living","never alive"],["A rock is...","never alive","dead","living"],["A seed is...","living","never alive","made of metal"],["A feather on the ground is...","dead","living","never alive"],["A habitat gives animals...","food, water and shelter","toys and games","homework"],["Why do penguins huddle?","to stay warm","to race","to fly"],["Penguins use their flippers to...","swim","climb trees","dig"]]},
  {id:"t1w5", term:"Term 1", label:"Week 5", theme:"Microhabitats and deserts", icon:"🐫", prize:"Desert camel",
@@ -59,13 +59,13 @@ const WEEKS = [
  {id:"t1w6", term:"Term 1", label:"Week 6", theme:"Food chains", icon:"🦊", prize:"Clever fox",
   skills:["Quick recall of number facts","Joining handwriting","Food chains and energy","Animals adapting to survive","Reading and talking about books"],
   maths:["bonds","tables","place"],
-  spell:[SPELL("plant","plarnt","plannt"),SPELL("eat","eet","ete"),SPELL("sun","sunn","suhn"),SPELL("grass","gras","grasse"),SPELL("friend","freind","frend"),SPELL("find","fynd","fiend")],
+  spell:[SPELL("plant","plarnt","plannt"),SPELL("eat","eet","ete"),SPELL("sun","sunn","suhn"),SPELL("grass","gras","grasse"),SPELL("friend","freind","frend"),SPELL("find","fynd","finde")],
   english:PUNCT,
   explore:[["A food chain usually starts with...","a plant","a lion","a rock"],["Plants get their energy from...","the Sun","the Moon","mud pies"],["In grass → rabbit → fox, who eats the rabbit?","fox","grass","nobody"],["An animal that eats only plants is a...","herbivore","carnivore","omnivore"],["An animal that eats meat is a...","carnivore","herbivore","plant"],["The arrow in a food chain means...","is eaten by","runs from","is bigger than"],["Animals that hunt other animals are...","predators","prey","seeds"]]},
  {id:"t1w7", term:"Term 1", label:"Week 7", theme:"Adding, subtracting and hot and cold places", icon:"🦁", prize:"Brave lion",
   skills:["Two-digit adding and subtracting","Number lines and tens-and-ones drawings","Writing character descriptions","Comparing Zambia and Antarctica","The Equator and climate"],
   maths:["addsub","addsub","bonds"],
-  spell:[SPELL("hot","hott","hoat"),SPELL("after","arfter","aftre"),SPELL("beast","beest","beste"),SPELL("wanted","wantid","wontid"),SPELL("old","olde","oled"),SPELL("most","moast","moste")],
+  spell:[SPELL("hot","hott","hoat"),SPELL("after","arfter","aftre"),SPELL("beast","beest","beste"),SPELL("wanted","wantid","wontid"),SPELL("old","oald","oled"),SPELL("most","moast","moste")],
   english:[["Which is the best description?","The hairy beast had sharp, yellow teeth.","The beast.","Beast had teeth the."],["Which word is an adjective?","spiky","stomp","and"],["A 'Wanted' poster should tell you...","what the character looks like","how to bake","the times tables"],...PUNCT],
   explore:[["Zambia is in which continent?","Africa","Antarctica","Europe"],["Places near the Equator are usually...","hot","icy","dark all year"],["Which is far from the Equator?","Antarctica","Zambia","neither is"],["Which animal might you see in Zambia?","elephant","penguin","polar bear"],["Climate means...","the usual weather of a place","a kind of map","a type of animal"]]},
  {id:"t2w1", term:"Term 2", label:"Week 1", theme:"Powerful words and the history of flight", icon:"🎈", prize:"Hot-air balloon",
@@ -89,7 +89,7 @@ const WEEKS = [
  {id:"t2w6", term:"Term 2", label:"Week 6", theme:"2D shapes and smooth reading", icon:"🦄", prize:"Sparkle unicorn",
   skills:["Sides and vertices of 2D shapes","Lines of symmetry","Reading with expression and punctuation","Year 2 tricky words","Joined handwriting"],
   maths:["shape2d"],
-  spell:[SPELL("could","culd","cood"),SPELL("whole","hoal","wole"),SPELL("hour","howr","houer"),SPELL("sugar","shugar","suger"),SPELL("great","grate","graet"),SPELL("only","onley","olny")],
+  spell:[SPELL("could","culd","cood"),SPELL("whole","hoal","wole"),SPELL("hour","howr","houer"),SPELL("sugar","shugar","suger"),SPELL("great","grait","graet"),SPELL("only","onley","olny")],
   english:PUNCT,
   explore:[["When you see ! you should read with...","excitement","a whisper only","no sound"],["At a full stop you...","pause","speed up","stop reading for ever"],["Speech marks show...","someone talking","a new page","a number"],["Reading it again helps you read more...","smoothly","slowly for ever","backwards"],["A question should sound...","like you are asking","like a robot","silent"]]},
  {id:"t2w7", term:"Term 2", label:"Week 7", theme:"2D and 3D shapes", icon:"🤖", prize:"Cube robot",
@@ -125,3 +125,47 @@ const WEEKS = [
 ];
 GEN.shape2d = () => P([["How many sides has a triangle?","3","4","5"],["How many vertices has a square?","4","3","6"],["How many sides has a pentagon?","5","6","4"],["How many sides has a hexagon?","6","8","5"],["How many lines of symmetry has a square?","4","2","1"],["How many vertices has a hexagon?","6","5","4"],["Which shape has no vertices?","circle","rectangle","triangle"],["How many lines of symmetry has a rectangle (not a square)?","2","4","0"],["A vertex is...","a corner","a straight edge","a curve"]]);
 GEN.shape3d = () => P([["How many faces has a cube?","6","4","8"],["How many edges has a cube?","12","8","6"],["How many vertices has a cube?","8","6","12"],["Which shape can roll in every direction?","sphere","cube","cuboid"],["How many flat faces has a cylinder?","2","1","3"],["A square-based pyramid has how many faces?","5","4","6"]]);
+
+// Wider versions of the small question makers, so rounds don't repeat.
+(() => {
+  const near = (n, d = 1) => [n + d, n - d > 0 ? n - d : n + 2 * d];
+  const num = (q, n, d) => mc(q, n, ...near(n, d));
+  const pickSide = [["triangle",3],["square",4],["rectangle",4],["pentagon",5],["hexagon",6],["octagon",8]];
+  const solids = [["cube",6,12,8],["cuboid",6,12,8],["square-based pyramid",5,8,5],["triangular prism",5,9,6]];
+  const thing = () => P(["stickers","marbles","shells","cards","buttons","acorns","beads","crayons"]);
+  const child = () => P(["Ali","Mia","Zac","Ella","Sam","Priya","Jack","Lily"]);
+  GEN.line = () => { const top = P(L([20],[20,50,100],[50,100])), at = P([0.25,0.5,0.75,0.1,0.9]), n = Math.round(top*at);
+    const where = {0.25:"a quarter of the way along",0.5:"exactly half way",0.75:"three quarters of the way along",0.1:"very near the start",0.9:"very near the end"}[at];
+    const others = [Math.round(top*(at < .5 ? at+.5 : at-.5)), at === .5 ? Math.round(top*.1) : Math.round(top*.5)];
+    return mc(`A number line goes from 0 to ${top}.\nAn arrow is ${where}. Which number is the best estimate?`, n, ...others); };
+  GEN.clock = () => { const h = R(1,11), next = h % 12 + 1, kind = R(0, L(3,5,6));
+    if (kind === 0) return mc(`The long hand points to 12 and the short hand points to ${h}.\nWhat time is it?`, `${h} o'clock`, `${next} o'clock`, `half past ${h}`);
+    if (kind === 1) return mc(`The long hand points to 6 and the short hand is half way between ${h} and ${next}.\nWhat time is it?`, `half past ${h}`, `half past ${next}`, `${h} o'clock`);
+    if (kind === 2) return mc(`The long hand points to 3 and the short hand is just past ${h}.\nWhat time is it?`, `quarter past ${h}`, `quarter to ${h}`, `${h} o'clock`);
+    if (kind === 3) return mc(`The long hand points to 9 and the short hand is nearly at ${next}.\nWhat time is it?`, `quarter to ${next}`, `quarter past ${next}`, `${next} o'clock`);
+    if (kind === 4) return mc(`It is ${h} o'clock. What time will it be in ${2} hours?`, `${(h+1)%12+1} o'clock`, `${next} o'clock`, `${(h+2)%12+1} o'clock`);
+    if (kind === 5) { const m = P([5,10,20,25]); return mc(`The long hand points to ${m/5}.\nHow many minutes past the hour is that?`, m, m/5, m+5); }
+    return mc(`It is half past ${h}. What time will it be in 30 minutes?`, `${next} o'clock`, `${h} o'clock`, `half past ${next}`); };
+  GEN.money = () => { const k = R(0,4), a = P(L([2,5,10],[5,10,20,50],[10,20,50])), b = P([1,2,5,10]), price = R(L(3,11,21),L(9,59,89)), n = R(2,L(3,5,6));
+    if (k === 0) return mc(`You have a ${a}p coin and a ${b}p coin. How much is that?`, `${a+b}p`, `${a+b+5}p`, `${a+b+1}p`);
+    if (k === 1) { const paid = price < 10 ? 10 : price < 20 ? 20 : price < 50 ? 50 : 100; return mc(`${child()} buys ${P(["an apple","a pencil","a badge","a sticker","a rubber"])} for ${price}p and pays with ${paid === 100 ? "£1" : paid+"p"}.\nHow much change?`, `${paid-price}p`, `${paid-price+10}p`, `${paid-price+1}p`); }
+    if (k === 2) return mc(`You have ${n} coins and each one is ${a}p.\nHow much money is that?`, `${n*a}p`, `${n*a+a}p`, `${n+a === n*a ? n*a-1 : n+a}p`);
+    if (k === 3) { const p2 = R(3,L(9,30,45)); return mc(`A yo-yo costs ${price}p and a top costs ${p2}p.\nHow much for both?`, `${price+p2}p`, `${price+p2+10}p`, `${price+p2-1}p`); }
+    const have = price + R(2,L(9,20,40)); return mc(`You have ${have}p and spend ${price}p.\nHow much is left?`, `${have-price}p`, `${have-price+10}p`, `${have-price+1}p`); };
+  GEN.fraction = () => { const d = P(L([2],[2,3,4],[3,4])), n = R(2,L(6,10,12))*d, name = d === 2 ? "half" : d === 3 ? "one third" : "one quarter";
+    if (R(0,1)) return num(`What is ${name} of ${n}?`, n/d);
+    return num(`${child()} has ${n} ${thing()} and gives away ${name} of them.\nHow many are given away?`, n/d); };
+  GEN.shape2d = () => { const [s, n] = P(pickSide), [s2, n2] = P(pickSide), k = R(0,5);
+    if (k === 0) return num(`How many sides has a ${s}?`.replace("a octagon","an octagon"), n);
+    if (k === 1) return num(`How many vertices has a ${s}?`.replace("a octagon","an octagon"), n);
+    if (k === 2) { const c = R(2,L(2,3,4)); return num(`How many sides do ${c} ${s}s have altogether?`, c*n); }
+    if (k === 3 && n !== n2) return mc("Which shape has more sides?", n > n2 ? s : s2, n > n2 ? s2 : s, "they have the same");
+    if (k === 4) return mc(`Which shape has exactly ${n === 4 ? "4 equal sides and 4 square corners" : n + " sides"}?`, n === 4 ? "square" : s, n === 4 ? "triangle" : pickSide.find(x => x[1] !== n)[0], n === 4 ? "pentagon" : pickSide.filter(x => x[1] !== n)[2][0]);
+    return P([mc("Which shape has no vertices?","circle","rectangle","triangle"), mc("How many lines of symmetry has a square?","4","2","1"), mc("How many lines of symmetry has a rectangle that is not a square?","2","4","0"), mc("A vertex is...","a corner","a straight edge","a curve")]); };
+  GEN.shape3d = () => { const [s, f, e, v] = P(solids), k = R(0,4);
+    if (k === 0) return num(`How many faces has a ${s}?`, f);
+    if (k === 1) return num(`How many edges has a ${s}?`, e);
+    if (k === 2) return num(`How many vertices has a ${s}?`, v);
+    if (k === 3) { const [obj, shape, w1, w2] = P([["a ball","sphere","cube","cone"],["a tin of soup","cylinder","sphere","cuboid"],["a dice","cube","cone","cylinder"],["a party hat","cone","cuboid","sphere"],["a cereal box","cuboid","sphere","cylinder"],["a shoe box","cuboid","cone","sphere"],["a drainpipe","cylinder","cube","cone"],["a globe","sphere","cylinder","pyramid"]]); return mc(`What 3D shape is ${obj}?`, shape, w1, w2); }
+    return P([mc("Which shape can roll in every direction?","sphere","cube","cuboid"), mc("How many flat faces has a cylinder?","2","1","3"), mc("Which shape has a circle face and one point?","cone","cube","cylinder"), mc("What shape are the faces of a cube?","square","triangle","circle")]); };
+})();
