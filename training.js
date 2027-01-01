@@ -16,7 +16,7 @@ function home() {
   speechSynthesis?.cancel();
   show(card(el("p", { textContent: YEAR === 5 ? "Practise the skills you'll use in Year 6. Have a pencil and paper ready!" : "Reading and writing practice. Have a pencil and paper ready!" }),
     btn("📖 Read and answer", readingList, "wide"), btn("✏️ Listen and spell (on paper)", spelling, "wide"), btn("📝 Writing challenge", writing, "wide"),
-    btn("🖨️ Print a practice sheet", printSheet, "wide")));
+    el("a", { className:"sheet", href:`sheets/practice-sheet-year${YEAR}.pdf`, target:"_blank", textContent:"🖨️ Practice sheet to print (PDF)" })));
 }
 function readingList() {
   const done = saved().read;
@@ -128,16 +128,5 @@ function writing() {
   show(card(el("h2", { textContent:task }), el("p", { textContent:"✏️ Write it neatly on paper. Then check your work and tap each one you have done." }),
     ...checks.map(c => btn(c, e => { e.target.ariaPressed = "true"; ticked.add(c); done.disabled = ticked.size < checks.length; }, "wide")),
     done, " ", btn("🔀 Different one", () => { keep(t => t.writing++); writing(); }), " ", btn("⬅ Back", home)));
-}
-function printSheet() {
-  const sheet = document.getElementById("sheet"), t = saved();
-  const p = PASSAGES[YEAR].find(p => t.read[p.id] == null) || PASSAGES[YEAR][0];
-  const [task, checks] = WRITING[YEAR][t.writing % WRITING[YEAR].length];
-  const lines = n => Array.from({ length:n }, () => el("div", { className:"line" }));
-  sheet.replaceChildren(el("h1", { textContent:"My practice sheet" }), el("p", { textContent:"Name: ____________________     Date: ______________" }),
-    el("h2", { textContent:"Spellings" }), el("ol", {}, ...Array.from({ length:10 }, () => el("li"))),
-    el("h2", { textContent:`Reading: ${p.title}` }), el("p", { textContent:p.write[0] }), ...lines(4),
-    el("h2", { textContent:"Writing challenge" }), el("p", { textContent:task }), ...lines(6), el("p", { textContent:`Check: ☐ ${checks.join("   ☐ ")}` }));
-  window.print();
 }
 home();
