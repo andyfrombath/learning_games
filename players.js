@@ -4,7 +4,7 @@ const PL = (() => {
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   const root = document.currentScript.src.replace(/players\.js.*$/, "");
   let list = read("lg-players", []);
-  const KEYS = ["album","adventures","won","mystery","seen","theme","week","seasonal","sports","log","weekly-quest","penguin-island","animal-rescue","pad"];
+  const KEYS = ["album","adventures","won","mystery","seen","theme","week","seasonal","sports","log","weekly-quest","penguin-island","animal-rescue","pad","training"];
   // Tidy up repeated copies of one player (an early bug saved a player once for every tap on "Let's play").
   const ids = new Set(), tidy = list.filter(p => p && !ids.has(p.id) && ids.add(p.id));
   if (tidy.length !== list.length) {
@@ -27,7 +27,27 @@ const PL = (() => {
   }
   let me = list.find(p => p.id === read("lg-current", "")) || null;
   const update = changes => { if (!me) return; Object.assign(me, changes); write("lg-players", list); };
-  return { read, write, root, update, remove, get list() { return list; }, get me() { return me; } };
+  // A "progress code" carries players and their progress between devices, or from Safari into the home screen app.
+  function exportCode() {
+    const data = {};
+    for (const p of list) { data[p.id] = {}; for (const k of KEYS) { const v = read(p.prefix + k, null); if (v !== null) data[p.id][k] = v; } }
+    return "LG1." + btoa(unescape(encodeURIComponent(JSON.stringify({ players:list, data }))));
+  }
+  function importCode(code) {
+    let got;
+    try { got = JSON.parse(decodeURIComponent(escape(atob(code.replace(/\s/g, "").replace(/^LG1\./, ""))))); } catch { return 0; }
+    if (!got || !Array.isArray(got.players) || !got.players.length) return 0;
+    for (const inc of got.players) {
+      const old = list.find(p => p.id === inc.id || (p.name.toLowerCase() === inc.name.toLowerCase() && p.year === inc.year));
+      const p = { ...inc };
+      if (old) p.prefix = old.prefix; else if (list.some(x => x.prefix === p.prefix)) p.prefix = p.id + ":";
+      for (const [k, v] of Object.entries(got.data[inc.id] || {})) if (KEYS.includes(k)) write(p.prefix + k, k === "album" ? [...new Set([...read(p.prefix + k, []), ...v])] : v);
+      if (old) list[list.indexOf(old)] = p; else list.push(p);
+    }
+    write("lg-players", list); write("lg-current", got.players[0].id);
+    return got.players.length;
+  }
+  return { read, write, root, update, remove, exportCode, importCode, get list() { return list; }, get me() { return me; } };
 })();
 const PLAYER = PL.me || { id:"", name:"", avatar:"⭐", year:2, level:1, prefix:"" };
 // Each player has their own copy of every saved thing. The first player keeps what was saved before profiles.
@@ -36,6 +56,7 @@ const Store = {
   get(k, d) { return k === "level" ? PLAYER.level : PL.read(PK(k), d); },
   set(k, v) { if (k === "level") { PLAYER.level = v; PL.update({ level:v }); } else PL.write(PK(k), v); }
 };
+if (location.protocol.startsWith("http") && "serviceWorker" in navigator) navigator.serviceWorker.register(PL.root + "sw.js").catch(() => {});
 addEventListener("DOMContentLoaded", () => {
   const AVATARS = ["🦊","🐼","🦁","🐧","🐬","🦄","🚀","⚽","🤸","🐙","🦉","🐯"];
   const LEVEL_NAMES = ["🌱 Explorer (easier)","⭐ Adventurer","🏆 Champion (harder)"];
@@ -88,8 +109,17 @@ addEventListener("DOMContentLoaded", () => {
         make("p", { textContent:"Picture" }), group(AVATARS.map(a => [a, a]), "avatar"),
         make("p", { textContent:"School year" }), group([[2, "Year 2"], [5, "Year 5"]], "year"),
         make("p", { textContent:"Level" }), group(LEVEL_NAMES.map((n, i) => [i, n]), "level"),
-        note, save, ...(PL.list.length ? [back] : []), ...(existing ? [removeButton(existing)] : []));
+        note, save, ...(PL.list.length ? [back] : [bringButton()]), ...(existing ? [removeButton(existing)] : []));
     };
+    function bringButton() {
+      const b = make("button", { type:"button", className:"small", textContent:"📥 I've played before: bring my progress" });
+      b.onclick = () => {
+        const code = prompt("Paste your progress code:");
+        if (code === null) return;
+        if (PL.importCode(code)) location.reload(); else alert("That code didn't work. Copy the whole code and try again.");
+      };
+      return make("div", {}, b);
+    }
     function removeButton(p) {
       const b = make("button", { type:"button", className:"small", textContent:"🗑️ Remove this player" });
       b.onclick = () => {

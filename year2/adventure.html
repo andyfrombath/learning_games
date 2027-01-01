@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../images/icon-180.png"><meta name="apple-mobile-web-app-title" content="Learning"><meta name="theme-color" content="#101a3c">
 <title>Adventures</title>
 <style>
 body{font-family:system-ui,sans-serif;background:var(--bg,#101a3c);color:#fff;margin:0 auto;max-width:720px;padding:16px 16px 80px;transition:background .3s}
@@ -28,7 +29,7 @@ input{font-size:1.4rem;width:8em;text-align:center;margin:6px}.ans>button:not(.o
 <details><summary id="about"></summary><ul id="skills"></ul></details>
 <div id="home"><div id="map"></div><div id="mystery" style="margin:12px 0"></div><div id="build"></div><p id="msg" aria-live="polite"></p></div>
 <div id="play" hidden><p id="count"></p><div id="box"></div><button id="next" class="gold" hidden>Next ➡</button> <button id="back">Back</button></div>
-<script src="../players.js"></script><script src="../bank.js"></script><script src="../pad.js"></script><script src="../log.js"></script><script src="weeks.js"></script><script src="../year5/weeks5.js"></script><script src="../fx.js"></script><script src="quiz.js"></script><script src="themes.js"></script>
+<script src="../players.js"></script><script src="../bank.js"></script><script src="../pad.js"></script><script src="../log.js"></script><script src="weeks.js"></script><script src="../year5/weeks5.js"></script><script src="../fx.js"></script><script src="../creatures.js"></script><script src="quiz.js"></script><script src="themes.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 let done = Store.get("adventures", {}), week, theme, run;

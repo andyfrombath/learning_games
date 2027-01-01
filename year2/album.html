@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../images/icon-180.png"><meta name="apple-mobile-web-app-title" content="Learning"><meta name="theme-color" content="#101a3c">
 <title>Creature Album</title>
 <style>body{font-family:system-ui,sans-serif;background:#101a3c;color:#fff;margin:0 auto;max-width:720px;padding:16px}a{color:#9fd4ff}h1,h2{color:#ffc531}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}.c{background:#fff;color:#16213f;border-radius:14px;padding:8px;text-align:center;font-size:.8rem;min-height:84px}.c b{display:block;font-size:2.4rem}
@@ -12,9 +13,9 @@ dialog h2{color:#16213f;margin:.2em 0}
 .stat{display:grid;grid-template-columns:8.5em 1fr 2.5em;gap:8px;align-items:center;text-align:left;margin:5px 0;font-weight:600}
 .bar{height:10px;border-radius:6px;background:#0002;overflow:hidden}.bar i{display:block;height:100%;background:#1f7a55}
 dialog button{font:600 1rem system-ui;border:0;border-radius:12px;padding:10px 24px;background:#16213f;color:#fff;margin-top:10px;cursor:pointer}</style></head><body>
-<p><a href="adventure.html">⬅ Adventures</a> · <a href="weekly.html">Weekly Quest</a></p>
+<p><a href="../index.html">⬅ All games</a> · <a href="adventure.html">Adventures</a> · <a href="weekly.html">Weekly Quest</a></p>
 <h1>📔 Creature Album</h1><p id="next"></p><div id="a"></div><dialog id="card"></dialog>
-<script src="../players.js"></script><script src="weeks.js"></script><script src="../year5/weeks5.js"></script><script src="quiz.js"></script><script src="cards.js"></script>
+<script src="../players.js"></script><script src="weeks.js"></script><script src="../year5/weeks5.js"></script><script src="../creatures.js"></script><script src="quiz.js"></script><script src="cards.js"></script>
 <script>
 const have = Store.get("album", []), n = have.length;
 function openCard(c, tier) {

@@ -1,7 +1,7 @@
 // Keeps a record of practice for the "For grown-ups" page. It stays in this browser; nothing is sent anywhere.
 const LOG = (() => {
   const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-  const GAMES = { adventure:"Adventures", weekly:"Weekly Quest", sports:"Sports Star Academy", "animal-rescue":"Animal Rescue", "robot-penguin":"Robot Penguin Island" };
+  const GAMES = { adventure:"Adventures", weekly:"Weekly Quest", sports:"Sports Star Academy", "animal-rescue":"Animal Rescue", "robot-penguin":"Robot Penguin Island", training:"SATs Training" };
   const game = GAMES[location.pathname.split("/").pop().replace(".html", "")];
   const read = prefix => PL.read(prefix + "log", { days:{}, missed:[] });
   function change(fn) {

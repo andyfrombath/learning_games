@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="images/icon-180.png"><meta name="apple-mobile-web-app-title" content="Learning"><meta name="theme-color" content="#101a3c">
 <title>For grown-ups: practice report</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#f2f4fa;color:#16213f;max-width:720px;margin:0 auto;padding:16px}
@@ -17,6 +18,10 @@ button{font:600 1rem system-ui;border:0;border-radius:12px;padding:10px 16px;bac
 <h1>For grown-ups</h1>
 <p>Practice on <b>this device and browser only</b>. Time and scores are recorded from when this page was added.</p>
 <p><button id="copy">Copy summary</button><button onclick="print()">Print</button> <span id="said" role="status"></span></p>
+<section><h2>Move progress</h2>
+<p>The home screen app on an iPhone or iPad starts empty. To carry progress over: tap <b>Copy progress code</b> here in Safari, open the app, then tap <b>I've played before</b> and paste.</p>
+<p><button id="export">Copy progress code</button><button id="import">Paste a code</button> <span id="moved" role="status"></span></p>
+<textarea id="code" rows="3" style="width:100%;box-sizing:border-box" hidden aria-label="Progress code"></textarea></section>
 <div id="report"></div>
 <script src="players.js"></script><script src="log.js"></script>
 <script>
@@ -54,6 +59,16 @@ const html = PL.list.map(p => {
   ${missed.length ? `<ul>${missed.map(m => `<li>${esc(m.q)} <small>Answer: <b>${esc(m.a)}</b>${m.n > 1 ? ` · missed ${m.n} times` : ""}</small></li>`).join("")}</ul>` : "<p>Nothing yet.</p>"}
   <p><small>All time: ${all.days} day(s), ${mins(all.sec)} minute(s)${Object.entries(all.g).sort((a, b) => b[1] - a[1]).map(([g, s]) => `, ${g} ${mins(s)}`).join("")}. Rewards: ${creatures} creature(s), medals in ${medals} sport(s).</small></p></section>`;
 });
+document.getElementById("export").onclick = () => {
+  const code = PL.exportCode(), box = document.getElementById("code"), said = document.getElementById("moved");
+  const byHand = () => { box.hidden = false; box.value = code; box.select(); said.textContent = "Select all of this and copy it."; };
+  navigator.clipboard ? navigator.clipboard.writeText(code).then(() => said.textContent = "Copied.", byHand) : byHand();
+};
+document.getElementById("import").onclick = () => {
+  const code = prompt("Paste the progress code:");
+  if (code === null) return;
+  if (PL.importCode(code)) location.reload(); else document.getElementById("moved").textContent = "That code didn't work.";
+};
 document.getElementById("report").innerHTML = html.join("") || "<section>No players on this device yet.</section>";
 document.getElementById("copy").onclick = () => navigator.clipboard.writeText(text.join("\n\n")).then(
   () => document.getElementById("said").textContent = "Copied.", () => document.getElementById("said").textContent = "Couldn't copy here. Use Print instead.");
