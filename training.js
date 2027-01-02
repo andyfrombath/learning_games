@@ -70,11 +70,13 @@ function say(text) {
 }
 // Words missed before come first, then words not practised recently.
 function pickWords(n) {
-  const t = saved(), all = DICTATION[YEAR];
+  const t = saved(), extra = REVISION[YEAR] || [], all = [...DICTATION[YEAR], ...extra];
   const missed = shuffled(all.filter(w => t.spell[w[0]])).slice(0, 4);
   const age = w => t.seen.indexOf(w[0]);
-  const rest = shuffled(all.filter(w => !missed.includes(w))).sort((a, b) => age(a) - age(b));
-  const list = shuffled([...missed, ...rest.slice(0, n - missed.length)]);
+  const next = pool => shuffled(pool.filter(w => !missed.includes(w))).sort((a, b) => age(a) - age(b));
+  // Where there are revision words, 3 in every 10 come from them.
+  const old = next(extra).slice(0, Math.round((n - missed.length) * .3));
+  const list = shuffled([...missed, ...old, ...next(DICTATION[YEAR]).slice(0, n - missed.length - old.length)]);
   keep(t => t.seen = [...t.seen.filter(w => !list.some(l => l[0] === w)), ...list.map(l => l[0])]);
   return list;
 }
@@ -83,7 +85,7 @@ function spelling() {
   let i = 0;
   const speak = () => say(`${list[i][0]}. ${list[i][1]} ${list[i][0]}.`);
   function word(autoplay) {
-    const [w, sentence] = list[i], blank = sentence.replace(new RegExp(w, "i"), "_____");
+    const [w, sentence] = list[i], blank = sentence.replace(new RegExp(`\\b${w}\\b`, "i"), "_____");
     const peek = el("p", { role:"status" });
     show(card(el("small", { textContent:`Word ${i + 1} of ${list.length}` }), el("h2", { textContent:`✏️ Write number ${i + 1} on your paper` }),
       el("p", { textContent:blank }),
@@ -105,7 +107,7 @@ function spelling() {
     });
     show(card(el("h2", { textContent:"Check your spellings" }), el("p", { textContent:"Check letter by letter. Tap ✅ or ❌ for each one." }), ...rows, finish));
     function done() {
-      list.forEach(([w, s], n) => LOG.answer("spell", marks[n], `Spell on paper: ${s.replace(new RegExp(w, "i"), "_____")}`, w));
+      list.forEach(([w, s], n) => LOG.answer("spell", marks[n], `Spell on paper: ${s.replace(new RegExp(`\\b${w}\\b`, "i"), "_____")}`, w));
       keep(t => list.forEach(([w], n) => { if (marks[n]) delete t.spell[w]; else t.spell[w] = 1; }));
       const score = marks.filter(Boolean).length, wrong = list.filter((_, n) => !marks[n]).map(l => l[0]);
       show(card(el("h2", { textContent:`You scored ${score} out of ${list.length}` }),

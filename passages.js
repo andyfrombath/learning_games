@@ -234,8 +234,150 @@ bird|A bird sat on the wall.
 jumped|The frog jumped into the pond.
 running|He is running to the gate.
 happiest|It was the happiest day.
-babies|The babies are asleep.`)
+babies|The babies are asleep.
+wild|The wild horses ran across the field.
+most|I liked this book the most.
+only|There is only one biscuit left.
+both|Hold the bowl with both hands.
+old|We found an old coin.
+cold|My hands are cold.
+gold|The pirate found a bag of gold.
+hold|Please hold my hand.
+everybody|Everybody cheered at the end.
+even|Two, four and six are even numbers.
+great|We had a great day out.
+break|Take care not to break the glass.
+steak|Dad cooked a steak for tea.
+after|We can play after lunch.
+fast|A cheetah can run very fast.
+last|I was the last one in the line.
+past|We walked past the shop.
+class|Our class went to the museum.
+grass|The grass is wet this morning.
+pass|Please pass me the salt.
+plant|We will plant a seed.
+path|Stay on the path.
+bath|The dog needs a bath.
+hour|We waited for an hour.
+prove|Can you prove your answer?
+improve|Practice will improve your writing.
+sure|Are you sure you shut the gate?
+eye|I have something in my eye.
+door|Please shut the door.
+floor|The toys are on the floor.
+poor|The poor kitten was lost.
+mind|Do you mind if I sit here?
+child|The child waved at the bus.`)
 };
+// Years 3 and 4 statutory words, mixed into Year 5 rounds as revision.
+const REVISION = { 5: Q(`
+accident|He broke the cup by accident.
+accidentally|I accidentally stepped on the sandcastle.
+actual|The actual size is much bigger.
+actually|It is actually quite easy.
+address|Write your address on the envelope.
+answer|Do you know the answer?
+appear|Stars appear at night.
+arrive|The train will arrive soon.
+believe|I believe you are right.
+bicycle|She rode her bicycle to the park.
+breath|Take a deep breath.
+breathe|Fish can breathe under water.
+build|Let us build a den.
+busy|The market was very busy.
+business|My aunt runs her own business.
+calendar|Mark the date on the calendar.
+caught|He caught the ball with one hand.
+centre|Stand in the centre of the room.
+century|A century is one hundred years.
+certain|I am certain I locked it.
+circle|The children sat in a circle.
+complete|Can you complete the puzzle?
+consider|Please consider my idea.
+continue|We will continue after lunch.
+decide|You can decide which film to watch.
+describe|Can you describe the thief?
+different|Each snowflake is different.
+difficult|The climb was difficult.
+disappear|Watch the coin disappear.
+early|We woke up early.
+earth|The Earth travels round the Sun.
+eight|A spider has eight legs.
+eighth|August is the eighth month.
+enough|Have you had enough to eat?
+exercise|Swimming is good exercise.
+experience|Camping was a new experience.
+experiment|We did a science experiment.
+extreme|The desert has extreme heat.
+famous|She is a famous singer.
+favourite|Blue is my favourite colour.
+February|My cousin was born in February.
+forward|Take one step forward.
+fruit|An apple is a fruit.
+grammar|Check your grammar and spelling.
+group|Work in a group of four.
+guard|A guard stood at the gate.
+guide|The guide showed us round.
+heard|I heard a strange noise.
+heart|Your heart pumps blood.
+height|Measure your height against the wall.
+history|We study the Romans in history.
+imagine|Imagine you could fly.
+increase|The price will increase next week.
+important|It is important to drink water.
+interest|She has an interest in space.
+island|We rowed out to the island.
+knowledge|His knowledge of birds is amazing.
+learn|I want to learn the piano.
+length|Measure the length of the table.
+library|Borrow a book from the library.
+material|Wool is a warm material.
+medicine|Take your medicine after food.
+mention|Did he mention the party?
+minute|Wait here for a minute.
+natural|Honey is a natural food.
+naughty|The naughty puppy chewed a shoe.
+notice|Did you notice the new sign?
+occasion|A wedding is a special occasion.
+occasionally|We occasionally see deer here.
+often|I often walk to school.
+opposite|Hot is the opposite of cold.
+ordinary|It began as an ordinary day.
+particular|Is there a particular book you want?
+peculiar|The soup had a peculiar smell.
+perhaps|Perhaps it will snow tomorrow.
+popular|Football is a popular sport.
+position|Get into position for the race.
+possess|Owls possess excellent hearing.
+possession|The ring was her dearest possession.
+possible|Is it possible to finish today?
+potatoes|We planted potatoes in spring.
+pressure|The tyre pressure is too low.
+probably|We will probably be late.
+promise|I promise to feed the fish.
+purpose|What is the purpose of this lever?
+quarter|Cut the pizza into a quarter each.
+question|May I ask a question?
+recent|Have you seen the recent news?
+regular|Regular practice helps you improve.
+reign|The queen had a long reign.
+remember|Remember to bring your coat.
+sentence|Start each sentence with a capital.
+special|Today is a special day.
+straight|Draw a straight line.
+strange|A strange shadow crossed the wall.
+strength|Lifting the box took all my strength.
+suppose|I suppose you are right.
+surprise|The party was a surprise.
+therefore|It rained, therefore the match was off.
+though|The cake was tasty, though a bit dry.
+although|We went out although it was cold.
+thought|I thought about it all night.
+through|The train went through a tunnel.
+various|The shop sells various hats.
+weight|Check the weight of the parcel.
+woman|The woman waved from the window.
+women|Three women rowed the boat.`) };
 // Writing challenges: [what to write, what to check].
 const WRITING = {
 5: [
